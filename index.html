@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crónicas de Arda · Atlas de la Tierra Media y Aventura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Grenze+Gotisch:wght@500;600;700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              cinzel: ['"Grenze Gotisch"', 'Georgia', 'serif'],
+              decorative: ['"Uncial Antiqua"', 'Georgia', 'serif'],
+              garamond: ['Alegreya', 'Georgia', 'serif'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fondo: #14211f;
+      --panel: #1a2b28f2;
+      --panel-claro: #243a36;
+      --linea: #e9d6a62e;
+      --pergamino: #ecdcb4;
+      --pergamino-2: #f6ebce;
+      --marco: #e6d3a3;
+      --tinta: #1b2a27;
+      --texto: #efe4c6;
+      --texto-suave: #b9b797;
+      --oro: #e3b451;
+      --rubia: #a2382c;
+      --rubia-clara: #b94638;
+      --verdin: #5f9a94;
+      --mar-hondo: #2c6070;
+      --mar: #4e8b8f;
+      --mar-orilla: #8ebfb2;
+      --rio: #5c9ea5;
+      --rio-borde: #2c5358;
+      --camino: #f0dcae;
+      --camino-borde: #6b4a2c;
+      --titulo: 'Grenze Gotisch', Georgia, serif;
+      --cuerpo: 'Alegreya', Georgia, serif;
+      --manuscrito: 'Uncial Antiqua', Georgia, serif;
+      --radio: 4px;
+    }
+
+    * { box-sizing: border-box; min-width: 0; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--fondo);
+      background-image: radial-gradient(90% 60% at 80% 0%, #28453f, var(--fondo) 70%);
+      background-attachment: fixed;
+      color: var(--texto);
+      font: 17px/1.5 var(--cuerpo);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-cinzel { font-family: var(--titulo); font-weight: 600; line-height: 1.08; }
+    .manuscrito { font-family: var(--manuscrito); }
+
+    .panel-arda {
+      background: var(--panel);
+      border: 1px solid var(--linea);
+      border-radius: var(--radio);
+      box-shadow: 0 10px 34px #0007;
+    }
+
+    .hoja {
+      background-color: var(--pergamino);
+      background-image:
+        radial-gradient(ellipse at center, rgba(246, 235, 206, 0.75) 0%, rgba(236, 220, 180, 0.45) 70%, rgba(168, 134, 78, 0.35) 100%),
+        repeating-linear-gradient(45deg, rgba(27, 42, 39, 0.025) 0px, rgba(27, 42, 39, 0.025) 2px, transparent 2px, transparent 6px);
+      color: var(--tinta);
+      border-radius: var(--radio);
+      box-shadow: inset 0 0 65px #0002, 0 12px 40px #0009;
+    }
+
+    .boton-rubia {
+      min-height: 40px;
+      padding: 6px 16px;
+      border: 0;
+      border-radius: 3px;
+      background: var(--rubia);
+      color: #fff3da;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+    .boton-rubia:hover { background: var(--rubia-clara); }
+
+    .boton-secundario {
+      min-height: 38px;
+      padding: 6px 14px;
+      border: 1px solid var(--linea);
+      border-radius: 3px;
+      background: #24393595;
+      color: var(--texto);
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+    .boton-secundario:hover { background: #33504a; }
+
+    .ficha-tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 2px 10px;
+      border: 1px solid #1b2a2744;
+      border-radius: 3px;
+      background: var(--pergamino-2);
+      color: var(--tinta);
+      cursor: pointer;
+    }
+    .ficha-tag:hover { border-color: var(--rubia); background: #fff7e0; }
+
+    .capa-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border: 1px solid #1b2a2738;
+      border-radius: 3px;
+      background: #14211f12;
+      color: var(--tinta);
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .capa-toggle u {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 17px;
+      border: 1px solid #1b2a2755;
+      border-radius: 9px;
+      background: #1b2a2733;
+      text-decoration: none;
+    }
+    .capa-toggle u::after {
+      content: '';
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--pergamino-2);
+      transition: 0.15s;
+    }
+    .capa-toggle.active u { background: var(--verdin); }
+    .capa-toggle.active u::after { left: 17px; background: #fff3da; }
+
+    .barra-arda {
+      background: linear-gradient(#14211ff7, #14211fe6);
+      border-bottom: 1px solid var(--linea);
+    }
+
+    .nav-tab {
+      transition: all 0.2s ease;
+      color: var(--texto-suave);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: var(--texto); }
+    .nav-tab.active {
+      color: var(--pergamino);
+      border-bottom-color: var(--oro);
+      background: rgba(227, 180, 81, 0.08);
+    }
+
+    .mapa-ilustrado {
+      position: relative;
+      overflow: hidden;
+      border: 10px solid var(--marco);
+      outline: 1px solid var(--tinta);
+      outline-offset: -11px;
+      background: radial-gradient(circle at 50% 45%, var(--mar-orilla), var(--mar) 55%, var(--mar-hondo));
+    }
+    .mapa-ilustrado::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 52%, #1e1a0e58);
+    }
+
+    .poi-marker { cursor: pointer; transition: transform 0.2s ease; }
+    .poi-marker:hover { transform: scale(1.16); }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.4s infinite ease-out;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .cronica-lista { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--verdin); }
+    .cronica-item { position: relative; padding-left: 20px; }
+    .cronica-item::before {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      background: var(--oro);
+      transform: rotate(45deg);
+    }
+
+    .medidor-hud {
+      display: block;
+      height: 9px;
+      border: 1px solid #efe4c655;
+      border-radius: 2px;
+      background: #0008;
+      overflow: hidden;
+    }
+    .medidor-hud i { display: block; height: 100%; background: #d9694f; transition: width 0.2s ease; }
+    .medidor-hud.verde i { background: #8fc07a; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- CABECERA -->
+  <header class="sticky top-0 z-40 barra-arda shadow-xl">
+    <div class="max-w-[1520px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#e3b451] via-[#a2382c] to-[#14211f] p-[2px] flex items-center justify-center shrink-0">
+          <div class="w-full h-full rounded-full bg-[#14211f] flex items-center justify-center text-[#e3b451]">
+            <i class="fa-solid fa-ring"></i>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-cinzel text-xl sm:text-3xl font-semibold tracking-wide text-[#ecdcb4] leading-none">CRÓNICAS DE ARDA</h1>
+          <p class="text-[11px] sm:text-xs text-[#b9b797] italic mt-0.5">Atlas Ilustrado de la Tierra Media · Compendio y Aventura 3D</p>
+        </div>
+      </div>
+
+      <nav id="mainNav" class="flex flex-wrap items-center gap-1 text-sm sm:text-base">
+        <button data-tab="atlas" class="nav-tab active px-3 py-2 flex items-center gap-1.5 font-medium"><i class="fa-solid fa-compass text-[#e3b451]"></i><span>Atlas</span></button>
+        <button data-tab="encyclopedia" class="nav-tab px-3 py-2 flex items-center gap-1.5 font-medium"><i class="fa-solid fa-book-open text-[#e3b451]"></i><span>Enciclopedia</span></button>
+        <button data-tab="timeline" class="nav-tab px-3 py-2 flex items-center gap-1.5 font-medium"><i class="fa-solid fa-hourglass-half text-[#e3b451]"></i><span>Cronología</span></button>
+        <button data-tab="routes" class="nav-tab px-3 py-2 flex items-center gap-1.5 font-medium"><i class="fa-solid fa-route text-[#e3b451]"></i><span>Rutas</span></button>
+        <button data-tab="translator" class="nav-tab px-3 py-2 flex items-center gap-1.5 font-medium"><i class="fa-solid fa-feather-pointed text-[#e3b451]"></i><span>Lenguas</span></button>
+        <button data-tab="rpg" class="nav-tab px-3.5 py-2 flex items-center gap-1.5 font-bold bg-[#a2382c]/30 hover:bg-[#a2382c]/50 rounded"><i class="fa-solid fa-khanda text-[#e3b451]"></i><span>Aventura RPG 3D</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-4">
+
+    <!-- 1. ATLAS INTERACTIVO -->
+    <section id="tab-atlas" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div class="lg:col-span-8 flex flex-col gap-3">
+        <div class="hoja p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-[#f6ebce] border border-[#1b2a27]/25 rounded px-2.5 py-1.5">
+              <i class="fa-solid fa-crown text-[#a2382c] text-xs"></i>
+              <label for="ageSelector" class="font-cinzel text-sm font-semibold">Edad:</label>
+              <select id="ageSelector" class="bg-transparent font-bold text-sm text-[#1b2a27] focus:outline-none cursor-pointer">
+                <option value="third" selected>Tercera Edad (Guerra del Anillo)</option>
+                <option value="second">Segunda Edad (Forja y Númenor)</option>
+                <option value="fourth">Cuarta Edad (Reino Unificado)</option>
+              </select>
+            </div>
+            <input id="atlasSearch" type="text" placeholder="Buscar lugar o región..." class="px-3 py-1.5 rounded bg-[#f6ebce] border border-[#1b2a27]/25 text-sm text-[#1b2a27] w-44 sm:w-52">
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <label class="capa-toggle active"><input type="checkbox" class="layer-toggle hidden" data-layer="terrain" checked><u></u><span>Relieve</span></label>
+            <label class="capa-toggle active"><input type="checkbox" class="layer-toggle hidden" data-layer="realms" checked><u></u><span>Reinos</span></label>
+            <label class="capa-toggle active"><input type="checkbox" class="layer-toggle hidden" data-layer="settlements" checked><u></u><span>Hitos</span></label>
+            <label class="capa-toggle active"><input type="checkbox" class="layer-toggle hidden" data-layer="routes" checked><u></u><span>Rutas</span></label>
+          </div>
+        </div>
+
+        <div id="mapViewport" class="mapa-ilustrado relative flex-1 min-h-[500px] sm:min-h-[610px] rounded cursor-grab select-none shadow-2xl">
+          <svg id="middleEarthSvg" viewBox="0 0 1100 780" class="w-full h-full block">
+            <defs>
+              <linearGradient id="landBiomes" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a3b56d"/>
+                <stop offset="28%" stop-color="#93ad55"/>
+                <stop offset="56%" stop-color="#ecd389"/>
+                <stop offset="82%" stop-color="#cbbd86"/>
+                <stop offset="100%" stop-color="#b9ac95"/>
+              </linearGradient>
+              <filter id="coastShadow" x="-8%" y="-8%" width="116%" height="116%">
+                <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#1b2a27" flood-opacity="0.55"/>
+              </filter>
+            </defs>
+            <g id="mapWorldGroup">
+              <!-- Espuma costera y masa continental -->
+              <path d="M 162 18 L 1082 18 L 1082 762 L 485 762 C 476 736, 495 712, 468 694 C 442 678, 412 692, 392 672 C 365 646, 332 612, 298 588 C 262 562, 245 516, 224 478 C 202 438, 165 415, 158 374 C 150 332, 196 312, 188 282 C 180 252, 122 248, 114 216 C 106 184, 142 166, 134 128 C 128 96, 98 84, 108 58 C 118 32, 146 34, 162 18 Z" fill="none" stroke="#e8f0dc" stroke-width="16" stroke-opacity="0.38" />
+              <path d="M 162 18 L 1082 18 L 1082 762 L 485 762 C 476 736, 495 712, 468 694 C 442 678, 412 692, 392 672 C 365 646, 332 612, 298 588 C 262 562, 245 516, 224 478 C 202 438, 165 415, 158 374 C 150 332, 196 312, 188 282 C 180 252, 122 248, 114 216 C 106 184, 142 166, 134 128 C 128 96, 98 84, 108 58 C 118 32, 146 34, 162 18 Z" fill="url(#landBiomes)" stroke="#28342f" stroke-width="2.6" filter="url(#coastShadow)" />
+
+              <!-- Bahías e islas -->
+              <path d="M 114 216 C 154 212, 194 224, 214 216 C 196 238, 155 242, 118 230 Z" fill="#4e8b8f" stroke="#28342f" stroke-width="1.6"/>
+              <path d="M 392 672 C 425 628, 488 604, 558 624 C 538 662, 504 698, 485 762 Z" fill="#4e8b8f" stroke="#28342f" stroke-width="1.6"/>
+              <text x="454" y="655" text-anchor="middle" font-family="Grenze Gotisch" font-size="13" fill="#f6ebce">BAHÍA DE BELFALAS</text>
+
+              <!-- Capa Relieve -->
+              <g id="layer-terrain">
+                <path d="M 885 375 C 920 358, 962 378, 968 415 C 974 452, 932 478, 895 462 C 865 448, 858 392, 885 375 Z" fill="#4e8b8f" stroke="#2c5358" stroke-width="1.8"/>
+                <text x="918" y="423" text-anchor="middle" font-family="Grenze Gotisch" font-size="13" fill="#f6ebce">MAR DE RHÛN</text>
+                <g id="forestMirkwood"></g>
+                <text x="720" y="262" text-anchor="middle" font-family="Grenze Gotisch" font-size="14" fill="#f6ebce" transform="rotate(-8 720 262)" style="text-shadow:0 1px 4px #14211f">BOSQUE NEGRO</text>
+                <g id="forestLorien"></g>
+                <text x="572" y="370" text-anchor="middle" font-family="Grenze Gotisch" font-size="12" fill="#1b2a27" style="text-shadow:0 0 4px #f6ebce">LOTHLÓRIEN</text>
+                <g id="forestFangorn"></g>
+                <g id="svgLayerMountains"></g>
+
+                <!-- Río Anduin y Brandivino -->
+                <path d="M 594 115 C 588 185, 598 255, 586 330 C 574 405, 610 475, 628 535 C 646 595, 622 642, 560 668" fill="none" stroke="#2c5358" stroke-width="7.2" stroke-linecap="round"/>
+                <path d="M 594 115 C 588 185, 598 255, 586 330 C 574 405, 610 475, 628 535 C 646 595, 622 642, 560 668" fill="none" stroke="#5c9ea5" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M 305 184 C 302 222, 294 265, 274 315 C 254 362, 228 398, 208 424" fill="none" stroke="#2c5358" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 305 184 C 302 222, 294 265, 274 315 C 254 362, 228 398, 208 424" fill="none" stroke="#5c9ea5" stroke-width="2.8" stroke-linecap="round"/>
+              </g>
+
+              <!-- Capa Reinos -->
+              <g id="layer-realms">
+                <ellipse cx="305" cy="238" rx="38" ry="24" fill="#93ad55" fill-opacity="0.35" stroke="#56703f" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <text x="305" y="241" text-anchor="middle" font-family="Grenze Gotisch" font-size="13" fill="#1b2a27" style="text-shadow:0 0 4px #f6ebce">LA COMARCA</text>
+                <text x="342" y="164" text-anchor="middle" font-family="Grenze Gotisch" font-size="24" fill="#22332f" letter-spacing="3" style="text-shadow:0 0 5px #f4e8c4">ERIADOR</text>
+                <text x="645" y="138" text-anchor="middle" font-family="Grenze Gotisch" font-size="22" fill="#22332f" letter-spacing="3" style="text-shadow:0 0 5px #f4e8c4">RHOVANION</text>
+                <text x="518" y="486" text-anchor="middle" font-family="Grenze Gotisch" font-size="21" fill="#22332f" letter-spacing="2.5" style="text-shadow:0 0 5px #f4e8c4">ROHAN</text>
+                <text x="558" y="596" text-anchor="middle" font-family="Grenze Gotisch" font-size="23" fill="#22332f" letter-spacing="3" style="text-shadow:0 0 5px #f4e8c4">GONDOR</text>
+                <text x="842" y="582" text-anchor="middle" font-family="Grenze Gotisch" font-size="24" fill="#a2382c" letter-spacing="3.5" style="text-shadow:0 0 5px #f4e8c4">MORDOR</text>
+                <text x="64" y="380" text-anchor="middle" font-family="Uncial Antiqua" font-size="14" fill="#f6ebce" letter-spacing="3" transform="rotate(-78 64 380)">GRAN MAR BELEGAER</text>
+              </g>
+
+              <!-- Capa Rutas -->
+              <g id="layer-routes">
+                <path d="M 192 224 L 305 238 L 368 228 L 420 218 L 486 225" fill="none" stroke="#6b4a2c" stroke-width="3.6" stroke-dasharray="6 4"/>
+                <path d="M 192 224 L 305 238 L 368 228 L 420 218 L 486 225" fill="none" stroke="#f0dcae" stroke-width="1.8" stroke-dasharray="6 4"/>
+                <path id="activeRouteTrailBg" d="" fill="none" stroke="#6b4a2c" stroke-width="7.5" stroke-linecap="round"/>
+                <path id="activeRouteTrail" d="" fill="none" stroke="#a2382c" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Capa Marcadores -->
+              <g id="svgLayerPins"></g>
+            </g>
+          </svg>
+
+          <div class="absolute top-3 left-3 panel-arda text-[#efe4c6] px-3 py-1.5 text-xs flex items-center gap-2 pointer-events-none">
+            <i class="fa-regular fa-compass text-[#e3b451]"></i>
+            <span id="coordHud">Coord. Arda: 245° O, 54° N · Zoom 1.0x</span>
+          </div>
+
+          <div class="absolute top-3 right-3 flex flex-col gap-1.5 z-10">
+            <button id="btnZoomIn" class="w-9 h-9 rounded panel-arda text-[#ecdcb4] hover:border-[#e3b451] flex items-center justify-center"><i class="fa-solid fa-plus"></i></button>
+            <button id="btnZoomOut" class="w-9 h-9 rounded panel-arda text-[#ecdcb4] hover:border-[#e3b451] flex items-center justify-center"><i class="fa-solid fa-minus"></i></button>
+            <button id="btnZoomReset" class="w-9 h-9 rounded panel-arda text-[#ecdcb4] hover:border-[#e3b451] flex items-center justify-center text-xs"><i class="fa-solid fa-expand"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ficha del Lugar -->
+      <aside class="lg:col-span-4 hoja flex flex-col justify-between overflow-hidden">
+        <div id="locationDetailCard" class="overflow-y-auto max-h-[660px]"></div>
+        <div class="p-3 bg-[#e6d3a3] border-t border-[#1b2a27]/20">
+          <label for="quickJumpSelect" class="block text-xs font-cinzel font-semibold text-[#1b2a27] mb-1">Salto cartográfico rápido:</label>
+          <select id="quickJumpSelect" class="w-full bg-[#f6ebce] border border-[#1b2a27]/30 rounded px-2.5 py-1.5 text-sm text-[#1b2a27] font-semibold"></select>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 2. ENCICLOPEDIA -->
+    <section id="tab-encyclopedia" class="tab-panel hidden space-y-4">
+      <div class="panel-arda p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-cinzel text-2xl sm:text-3xl font-semibold text-[#ecdcb4]">Compendio de Arda</h2>
+          <p class="text-sm text-[#b9b797] italic">Registros de lugares, héroes y reliquias.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="encySearch" type="text" placeholder="Buscar..." class="px-3 py-2 rounded bg-[#0d1817] border border-[#e9d6a6]/25 text-sm text-[#efe4c6] w-52">
+          <select id="encyCategory" class="px-3 py-2 rounded bg-[#0d1817] border border-[#e9d6a6]/25 text-sm text-[#efe4c6] font-semibold">
+            <option value="all">Todo el Compendio</option>
+            <option value="location">Lugares y Reinos</option>
+            <option value="character">Personajes y Héroes</option>
+            <option value="artifact">Reliquias</option>
+          </select>
+        </div>
+      </div>
+      <div id="encyclopediaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 3. CRONOLOGÍA -->
+    <section id="tab-timeline" class="tab-panel hidden space-y-4">
+      <div class="panel-arda p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-cinzel text-2xl sm:text-3xl font-semibold text-[#ecdcb4]">Anales de los Días Antiguos</h2>
+          <p class="text-sm text-[#b9b797] italic">Haz clic en un hito para verlo en el Atlas.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button data-era="all" class="era-filter-btn px-3 py-2 rounded bg-[#ecdcb4] text-[#1b2a27] font-bold">Todas</button>
+          <button data-era="Primera Edad" class="era-filter-btn px-3 py-2 rounded border border-[#e9d6a6]/25 text-[#b9b797]">Primera Edad</button>
+          <button data-era="Segunda Edad" class="era-filter-btn px-3 py-2 rounded border border-[#e9d6a6]/25 text-[#b9b797]">Segunda Edad</button>
+          <button data-era="Tercera Edad" class="era-filter-btn px-3 py-2 rounded border border-[#e9d6a6]/25 text-[#b9b797]">Tercera Edad</button>
+        </div>
+      </div>
+      <div class="panel-arda p-5"><ol id="timelineList" class="cronica-lista space-y-4"></ol></div>
+    </section>
+
+    <!-- 4. RUTAS -->
+    <section id="tab-routes" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 hoja p-5 space-y-4">
+        <h2 class="font-cinzel text-2xl font-semibold text-[#1b2a27] border-b border-[#1b2a27]/20 pb-2">Travesías de Arda</h2>
+        <div id="canonicalRoutesList" class="space-y-2"></div>
+        <div class="pt-3 border-t border-[#1b2a27]/20 space-y-3">
+          <p class="text-xs font-cinzel font-semibold uppercase text-[#6d4a2a]">Ruta Personalizada</p>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="routeOrigin" class="bg-[#f6ebce] border border-[#1b2a27]/30 rounded px-2 py-1.5 text-sm"></select>
+            <select id="routeDest" class="bg-[#f6ebce] border border-[#1b2a27]/30 rounded px-2 py-1.5 text-sm"></select>
+          </div>
+          <button id="btnCalcCustomRoute" class="w-full boton-rubia text-sm">Trazar en Atlas</button>
+        </div>
+      </div>
+      <div class="lg:col-span-7 hoja p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="font-cinzel text-2xl font-semibold text-[#1b2a27] mb-2">Bitácora de Expedición</h3>
+          <div id="routeStepsContainer" class="space-y-3"></div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-[#1b2a27]/20 flex items-center justify-between">
+          <span id="routeSummaryStats" class="text-sm font-bold text-[#a2382c]">Distancia: —</span>
+          <button id="btnJumpToMapRoute" class="boton-rubia text-xs">Ver en el Atlas</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ESCRIBA DE ARDA (TRADUCTOR) -->
+    <section id="tab-translator" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 hoja p-5 space-y-4">
+        <h2 class="font-cinzel text-2xl font-semibold text-[#1b2a27] border-b border-[#1b2a27]/20 pb-2">Escriba de Arda</h2>
+        <select id="tolkienLangSelect" class="w-full bg-[#f6ebce] border border-[#1b2a27]/30 rounded px-3 py-2 text-sm font-bold text-[#1b2a27]">
+          <option value="sindarin">Sindarin (Élfico Gris)</option>
+          <option value="quenya">Quenya (Alto Élfico)</option>
+          <option value="khuzdul">Khuzdul (Lengua Enana)</option>
+          <option value="blackspeech">Lengua Negra de Mordor</option>
+        </select>
+        <textarea id="tolkienInputText" rows="3" class="w-full bg-[#f6ebce] border border-[#1b2a27]/30 rounded p-2.5 text-base text-[#1b2a27]">Que una estrella brille sobre la hora de nuestro encuentro</textarea>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="tolkien-preset ficha-tag text-xs" data-text="Amigo, habla y entra">«Amigo, habla y entra»</button>
+          <button type="button" class="tolkien-preset ficha-tag text-xs" data-text="No puedes pasar">«No puedes pasar»</button>
+          <button type="button" class="tolkien-preset ficha-tag text-xs" data-text="La luz de Eärendil">«Luz de Eärendil»</button>
+        </div>
+        <button id="btnTranslateTolkien" class="w-full boton-rubia">Traducir e Inscribir en Runas</button>
+      </div>
+      <div class="lg:col-span-7 hoja p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#1b2a27]/20 pb-2">
+          <span id="tolkienResultLangBadge" class="text-xs font-cinzel font-semibold uppercase px-2 py-0.5 rounded bg-[#1b2a27] text-[#e3b451]">SINDARIN</span>
+          <button id="btnCopyTolkien" class="ficha-tag text-xs font-bold"><i class="fa-regular fa-copy mr-1 text-[#a2382c]"></i> Copiar</button>
+        </div>
+        <div class="p-4 rounded bg-[#f6ebce] border border-[#1b2a27]/25 space-y-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#6d4a2a] font-bold">Transcripción Fonética</p>
+            <p id="tolkienTranslatedText" class="font-cinzel text-2xl sm:text-3xl font-semibold text-[#1b2a27] mt-0.5">Elen síla lúmenn' omentielvo</p>
+          </div>
+          <div class="pt-2 border-t border-[#1b2a27]/15">
+            <p class="text-[11px] uppercase tracking-wider text-[#6d4a2a] font-bold">Inscripción en Runas Cirth / Angerthas</p>
+            <p id="tolkienRunicText" class="manuscrito text-2xl sm:text-3xl text-[#a2382c] tracking-widest mt-1">ᛖᛚᛖᚾ ᛋᛁᛚᚪ ᛚᚢᛗᛖᚾᚾ ᚩᛗᛖᚾᛏᛁᛖᛚᚹᚩ</p>
+          </div>
+        </div>
+        <div id="tolkienGlossaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 6. VIDEOJUEGO RPG 3D -->
+    <section id="tab-rpg" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 flex flex-col gap-3">
+        <div class="panel-arda p-3 text-[#efe4c6] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="hudAvatarBadge" class="w-10 h-10 rounded bg-[#a2382c] border border-[#e3b451] flex items-center justify-center font-cinzel text-lg font-bold text-[#ecdcb4]">A</div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="hudHeroName" class="font-cinzel font-semibold text-base text-[#ecdcb4]">Viajero de Arda</span>
+                <span id="hudHeroLineage" class="text-[10px] px-1.5 py-0.5 rounded bg-[#243a36] text-[#e3b451]">Dúnedain</span>
+              </div>
+              <p id="rpgZoneBadge" class="text-xs text-[#b9b797] italic">Región I: Valle de Imladris</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <div class="w-24"><span>Vida</span><span class="medidor-hud"><i id="hudHpBar" style="width:100%"></i></span></div>
+            <div class="w-24"><span>Voluntad</span><span class="medidor-hud verde"><i id="hudWillBar" style="width:100%"></i></span></div>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button id="btnOpenCharCreator" class="boton-secundario px-2.5 py-1.5 text-xs">Linaje</button>
+            <button id="btnToggleRpgFullscreen" class="boton-secundario px-2.5 py-1.5 text-xs">Pantalla Completa</button>
+            <button id="btnRpgCycleTime" class="boton-secundario px-2.5 py-1.5 text-xs"><span id="rpgTimeLabel">Día</span></button>
+            <button id="btnRpgSave" class="boton-rubia px-2.5 py-1.5 text-xs">Guardar</button>
+          </div>
+        </div>
+
+        <div id="rpg3dWrapper" class="relative rounded overflow-hidden border-2 border-[#e6d3a3]/50 bg-[#14211f] shadow-2xl h-[470px] sm:h-[540px]">
+          <div id="rpg3dContainer" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div id="rpg3dLabelsLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+          <div class="absolute top-3 left-3 z-20 pointer-events-none flex items-center gap-3 px-3.5 py-1.5 rounded bg-[#14211fd9] border border-[#e9d6a6]/30 text-xs">
+            <svg viewBox="0 0 40 40" class="w-6 h-6 shrink-0"><path d="M20 3 31 33 20 26 9 33z" fill="#e3b451"/></svg>
+            <div>
+              <b id="compassQuestTitle" class="block text-[#ecdcb4]">Explora Imladris</b>
+              <span id="compassQuestHint" class="text-[#b9b797]">WASD mover · Arrastrar cámara · Rueda zoom</span>
+            </div>
+          </div>
+
+          <canvas id="rpgMinimapCanvas" width="136" height="136" class="hidden sm:block absolute bottom-3 left-3 w-32 h-32 rounded-full border-[3px] border-[#e6d3a3] bg-[#2c6070]/90 shadow-xl pointer-events-none z-20"></canvas>
+
+          <div id="rpgDialogueBox" class="hidden absolute bottom-3 left-3 right-3 sm:left-40 sm:right-3 bg-[#0f1917eb] border border-[#e3b451]/60 rounded p-3.5 text-[#efe4c6] shadow-2xl z-30">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="dialogueSpeaker" class="font-cinzel text-base font-semibold text-[#e3b451]">Elrond</p>
+                <p id="dialogueText" class="text-sm mt-1">Bienvenido a Imladris...</p>
+              </div>
+              <button id="btnCloseDialogue" class="text-xs px-2 py-1 rounded bg-[#a2382c] text-[#fff3da]">Cerrar</button>
+            </div>
+            <div id="dialogueChoices" class="mt-2.5 flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Creación de Personaje -->
+          <div id="charCreatorOverlay" class="absolute inset-0 bg-[#14211ff5] z-30 flex items-center justify-center p-4 overflow-y-auto">
+            <div class="hoja max-w-2xl w-full p-5 space-y-4 shadow-2xl">
+              <h3 class="font-cinzel text-2xl sm:text-3xl font-semibold text-[#1b2a27] border-b border-[#1b2a27]/20 pb-2">Forja del Viajero de Arda</h3>
+              <div>
+                <label class="block text-xs font-cinzel font-semibold uppercase mb-1">Nombre del héroe</label>
+                <input id="heroNameInput" type="text" value="Amdir de Eriador" maxlength="26" class="w-full bg-[#f6ebce] border border-[#1b2a27]/30 rounded px-3 py-2 text-base font-bold text-[#1b2a27]">
+              </div>
+              <div id="lineageCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+              <div class="pt-2 flex items-center justify-between border-t border-[#1b2a27]/20">
+                <span class="text-xs italic">WASD/Flechas · E Hablar · Espacio Atacar · Q Poder</span>
+                <button id="btnStartAdventure" class="boton-rubia text-sm">Entrar en la Tierra Media 3D</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-arda p-2.5 flex flex-wrap items-center justify-between gap-2 text-[#efe4c6]">
+          <div class="flex items-center gap-1.5">
+            <button data-dir="up" class="touch-pad-btn w-10 h-10 rounded bg-[#243a36] border border-[#e9d6a6]/25"><i class="fa-solid fa-arrow-up"></i></button>
+            <button data-dir="down" class="touch-pad-btn w-10 h-10 rounded bg-[#243a36] border border-[#e9d6a6]/25"><i class="fa-solid fa-arrow-down"></i></button>
+            <button data-dir="left" class="touch-pad-btn w-10 h-10 rounded bg-[#243a36] border border-[#e9d6a6]/25"><i class="fa-solid fa-arrow-left"></i></button>
+            <button data-dir="right" class="touch-pad-btn w-10 h-10 rounded bg-[#243a36] border border-[#e9d6a6]/25"><i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            <button id="btnTouchInteract" class="px-3 py-2 rounded bg-[#5f9a94] text-[#14211f]">Hablar (E)</button>
+            <button id="btnTouchAttack" class="px-3 py-2 rounded bg-[#a2382c] text-[#fff3da]">Atacar (Espacio)</button>
+            <button id="btnTouchSkill" class="px-3 py-2 rounded bg-[#e3b451] text-[#14211f]"><span id="skillBtnLabel">Poder (Q)</span></button>
+            <button id="btnTouchRing" class="px-3 py-2 rounded bg-[#243a36] border border-[#e3b451]/50 text-[#e3b451]">Anillo (Shift)</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4 hoja p-4 flex flex-col justify-between gap-4 max-h-[670px] overflow-y-auto">
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-1.5 text-xs font-bold">
+            <button data-zone="0" class="zone-switch-btn px-2 py-2 rounded bg-[#a2382c] text-[#fff3da]">I. Imladris y Eriador</button>
+            <button data-zone="1" class="zone-switch-btn px-2 py-2 rounded bg-[#ecdcb4] text-[#1b2a27] border border-[#1b2a27]/25">II. Gondor y Mordor</button>
+          </div>
+          <div>
+            <h3 class="font-cinzel text-xl font-semibold text-[#1b2a27] border-b border-[#1b2a27]/20 pb-1 mb-2 flex justify-between">
+              <span>Misiones</span><span id="questProgressCounter" class="text-xs font-sans bg-[#1b2a27] text-[#e3b451] px-2 py-0.5 rounded">0/4</span>
+            </h3>
+            <div id="rpgQuestsList" class="space-y-2 text-xs"></div>
+          </div>
+          <div>
+            <h3 class="font-cinzel text-xl font-semibold text-[#1b2a27] border-b border-[#1b2a27]/20 pb-1 mb-2">Inventario</h3>
+            <div id="rpgInventoryGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
+          </div>
+        </div>
+        <div id="rpgEventLog" class="h-24 overflow-y-auto bg-[#f6ebce] border border-[#1b2a27]/20 rounded p-2 text-[11px] font-mono text-[#1b2a27] space-y-1"></div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 panel-arda border-[#e3b451] text-[#efe4c6] px-4 py-3 shadow-2xl flex items-center gap-3 max-w-sm">
+    <i class="fa-solid fa-star text-[#e3b451]"></i>
+    <div class="text-xs">
+      <p id="toastTitle" class="font-cinzel font-semibold text-sm text-[#ecdcb4]">Aviso</p>
+      <p id="toastMsg" class="text-[#b9b797]">Mensaje</p>
+    </div>
+  </div>
+
+  <script>
+    const ARDA_DATA = {
+      locations: [
+        { id: 'shire', name: 'La Comarca', altNames: 'Sûza · Cuaderna del Oeste', region: 'Eriador', category: 'Comarca', x: 305, y: 238, canon: 'Literatura Canónica', states: { second: 'Tierras boscosas deshabitadas de Arnor.', third: 'Tierra pacífica de los Hobbits bajo la protección oculta de los Montaraces.', fourth: 'Territorio libre del Reino Unificado.' }, summary: 'Colinas verdes y agujeros-hobbit excavados en Bolsón Cerrado.', characters: ['bilbo', 'frodo', 'gandalf'], events: ['e_ring_found', 'e_council'] },
+        { id: 'rivendell', name: 'Rivendel', altNames: 'Imladris · Karningul', region: 'Eriador Oriental', category: 'Refugio Élfico', x: 486, y: 225, canon: 'Literatura Canónica', states: { second: 'Fundada por Elrond en 1697 S.E. tras la caída de Eregion.', third: 'La Última Morada acogedora al oeste de las Montañas Nubladas.', fourth: 'Elrond parte hacia los Puertos Grises.' }, summary: 'Valle escondido en las estribaciones de las Montañas Nubladas.', characters: ['elrond', 'aragorn', 'bilbo', 'frodo'], events: ['e_last_alliance', 'e_council'] },
+        { id: 'moria', name: 'Khazad-dûm (Moria)', altNames: 'Hadhodrond · La Mina del Enano', region: 'Montañas Nubladas', category: 'Reino Enano', x: 525, y: 342, canon: 'Literatura Canónica', states: { second: 'Apogeo del mithril y amistad con los elfos de Eregion.', third: 'Abismo oscuro habitado por orcos y el Daño de Durin.', fourth: 'Reclamada por Durin VII.' }, summary: 'La más grandiosa ciudad subterránea de los Enanos bajo tres picos.', characters: ['gandalf', 'gimli'], events: ['e_moria_bridge'] },
+        { id: 'lothlorien', name: 'Lothlórien', altNames: 'Laurelindórenan · El Bosque Dorado', region: 'Valle del Anduin', category: 'Refugio Élfico', x: 572, y: 370, canon: 'Literatura Canónica', states: { second: 'Reino silvano gobernado luego por Celeborn y Galadriel.', third: 'Protegido por Nenya, el Anillo de Agua.', fourth: 'Los mallorn se marchitan tras la partida de Galadriel.' }, summary: 'Bosque de árboles mallorn de hojas doradas custodiado por Galadriel.', characters: ['galadriel', 'legolas'], events: ['e_council'] },
+        { id: 'isengard', name: 'Isengard', altNames: 'Angrenost · Torre de Orthanc', region: 'Nan Curunír', category: 'Fortaleza', x: 492, y: 454, canon: 'Literatura Canónica', states: { second: 'Fortaleza numenóreana en la frontera norte de Gondor.', third: 'Bastión industrial de Saruman destruido por los Ents.', fourth: 'Jardín vigilado de Orthanc.' }, summary: 'Círculo de piedra negra alrededor de la torre indestructible de Orthanc.', characters: ['saruman', 'gandalf'], events: ['e_helm'] },
+        { id: 'helms_deep', name: 'Abismo de Helm', altNames: 'Súthburg · Cuernavilla', region: 'Montañas Blancas', category: 'Fortaleza', x: 494, y: 495, canon: 'Literatura Canónica', states: { second: 'Refugio de los hombres de las montañas.', third: 'Escenario de la gran victoria de Théoden contra las huestes de Saruman.', fourth: 'Gimli funda las Cavernas Centelleantes.' }, summary: 'Garganta fortificada en las Montañas Blancas con la torre de Cuernavilla.', characters: ['theoden', 'aragorn', 'gimli', 'legolas'], events: ['e_helm'] },
+        { id: 'edoras', name: 'Edoras', altNames: 'Castillo Dorado de Meduseld', region: 'Rohan', category: 'Capital', x: 538, y: 512, canon: 'Literatura Canónica', states: { second: 'Llanuras de Calenardhon.', third: 'Capital de los Señores de los Caballos.', fourth: 'Reino aliado de Gondor bajo Éomer.' }, summary: 'Colina fortificada coronada por el tejado dorado de Meduseld.', characters: ['theoden', 'eowyn'], events: ['e_helm'] },
+        { id: 'minas_tirith', name: 'Minas Tirith', altNames: 'Minas Anor · La Ciudad Blanca', region: 'Gondor', category: 'Capital', x: 642, y: 562, canon: 'Literatura Canónica', states: { second: 'Fundada por Anárion como Torre del Sol.', third: 'Capital de Gondor asediada en la Batalla de los Campos del Pelennor.', fourth: 'Sede del Rey Elessar y el Árbol Blanco.' }, summary: 'Ciudadela de siete niveles tallada en la falda del Monte Mindolluin.', characters: ['aragorn', 'gandalf', 'boromir', 'faramir', 'eowyn'], events: ['e_pelennor'] },
+        { id: 'osgiliath', name: 'Osgiliath', altNames: 'Ciudadela de las Estrellas', region: 'Gondor', category: 'Ruina', x: 668, y: 560, canon: 'Literatura Canónica', states: { second: 'Antigua capital gemela de Gondor sobre el río Anduin.', third: 'Ruinas disputadas en la frontera con Mordor.', fourth: 'Reconstruida durante el reinado de Elessar.' }, summary: 'Antigua capital atravesada por el gran puente sobre el Anduin.', characters: ['boromir', 'faramir'], events: ['e_pelennor'] },
+        { id: 'erebor', name: 'Erebor', altNames: 'La Montaña Solitaria', region: 'Rhovanion Norte', category: 'Reino Enano', x: 774, y: 152, canon: 'Literatura Canónica', states: { second: 'Montaña aislada al este del Bosque Negro.', third: 'Reino Bajo la Montaña recuperado tras la caída del dragón Smaug.', fourth: 'Próspero aliado del Reino Unificado.' }, summary: 'Pico solitario que alberga los salones del Rey Bajo la Montaña.', characters: ['gimli', 'bilbo'], events: ['e_erebor'] },
+        { id: 'barad_dur', name: 'Barad-dûr', altNames: 'Lugbúrz · La Torre Oscura', region: 'Mordor', category: 'Fortaleza', x: 836, y: 556, canon: 'Literatura Canónica', states: { second: 'Erigida con el poder del Anillo Único y derribada tras la Última Alianza.', third: 'Reconstruida por Sauron y derrumbada al destruirse el Anillo.', fourth: 'Ruina maldita en Gorgoroth.' }, summary: 'Fortaleza colosal de hierro y sombra en Mordor.', characters: ['sauron'], events: ['e_last_alliance', 'e_mount_doom'] },
+        { id: 'mount_doom', name: 'Monte del Destino', altNames: 'Orodruin · Amon Amarth', region: 'Gorgoroth (Mordor)', category: 'Hito Natural', x: 804, y: 564, canon: 'Literatura Canónica', states: { second: 'Forja del Anillo Único por Sauron alrededor del 1600 S.E.', third: 'Destino final de Frodo y Sam para destruir el Anillo en las Grietas del Destino.', fourth: 'Volcán dormido.' }, summary: 'Volcán ardiente donde fue forjado y destruido el Anillo Único.', characters: ['frodo', 'sauron'], events: ['e_mount_doom'] }
+      ],
+      characters: [
+        { id: 'aragorn', name: 'Aragorn II Elessar', title: 'Heredero de Isildur', lineage: 'Dúnedain', locationId: 'minas_tirith', bio: 'Capitán de los Montaraces del Norte y Rey del Reino Unificado.' },
+        { id: 'elrond', name: 'Elrond Medioelfo', title: 'Señor de Imladris', lineage: 'Elfo', locationId: 'rivendell', bio: 'Portador de Vilya y custodio de la sabiduría de los Días Antiguos.' },
+        { id: 'gandalf', name: 'Gandalf el Gris / Blanco', title: 'Mithrandir · Istari', lineage: 'Maia', locationId: 'minas_tirith', bio: 'Guía de los Pueblos Libres y portador de Narya, el Anillo de Fuego.' },
+        { id: 'frodo', name: 'Frodo Bolsón', title: 'Portador del Anillo', lineage: 'Hobbit', locationId: 'shire', bio: 'Hobbit de Bolsón Cerrado que llevó el Anillo hasta el Monte del Destino.' },
+        { id: 'bilbo', name: 'Bilbo Bolsón', title: 'Saqueador de Erebor', lineage: 'Hobbit', locationId: 'rivendell', bio: 'Autor del Libro Rojo de la Frontera del Oeste.' },
+        { id: 'galadriel', name: 'Galadriel', title: 'Dama de Lothlórien', lineage: 'Elfo Noldo', locationId: 'lothlorien', bio: 'Una de los más poderosos Elfos que permanecieron en la Tierra Media.' },
+        { id: 'gimli', name: 'Gimli hijo de Glóin', title: 'Amigo de los Elfos', lineage: 'Enano', locationId: 'erebor', bio: 'Guerrero de Erebor y miembro de la Comunidad del Anillo.' },
+        { id: 'legolas', name: 'Legolas Hojaverde', title: 'Príncipe del Bosque Negro', lineage: 'Elfo Sindarin', locationId: 'lothlorien', bio: 'Arquero de los elfos silvanos y compañero inseparable de Gimli.' },
+        { id: 'theoden', name: 'Théoden Ednew', title: 'Rey de la Marca', lineage: 'Rohirrim', locationId: 'edoras', bio: 'Rey de Rohan que lideró la carga en los Campos del Pelennor.' },
+        { id: 'eowyn', name: 'Éowyn', title: 'Dama Escudera de Rohan', lineage: 'Rohirrim', locationId: 'edoras', bio: 'Vencedora del Rey Brujo de Angmar en el Pelennor.' },
+        { id: 'boromir', name: 'Boromir', title: 'Capitán de la Torre Blanca', lineage: 'Dúnedain', locationId: 'osgiliath', bio: 'Primogénito de Denethor II que cayó defendiendo a Merry y Pippin.' },
+        { id: 'faramir', name: 'Faramir', title: 'Príncipe de Ithilien', lineage: 'Dúnedain', locationId: 'osgiliath', bio: 'Capitán de los Montaraces de Ithilien.' },
+        { id: 'saruman', name: 'Saruman el Blanco', title: 'Curunír · Traidor de Isengard', lineage: 'Maia', locationId: 'isengard', bio: 'Líder corrompido de la Orden de los Istari.' },
+        { id: 'sauron', name: 'Sauron', title: 'El Señor Oscuro de Mordor', lineage: 'Maia', locationId: 'barad_dur', bio: 'Forjador del Anillo Único y enemigo de los Pueblos Libres.' }
+      ],
+      artifacts: [
+        { id: 'one_ring', name: 'El Anillo Único', origin: 'Monte del Destino', bio: 'Anillo Regente forjado por Sauron para dominar todos los demás Anillos de Poder.' },
+        { id: 'anduril', name: 'Andúril · Llama del Oeste', origin: 'Rivendel', bio: 'Espada reforjada a partir de los fragmentos de Narsil para Aragorn.' },
+        { id: 'phial', name: 'Redoma de Galadriel', origin: 'Lothlórien', bio: 'Cristal que contiene la luz de la estrella de Eärendil.' }
+      ],
+      events: [
+        { id: 'e_last_alliance', year: '3434 S.E.', era: 'Segunda Edad', title: 'Batalla de Dagorlad y Sitio de Barad-dûr', locationId: 'barad_dur', desc: 'Elendil y Gil-galad derrotan a Sauron; Isildur corta el Anillo Único.' },
+        { id: 'e_erebor', year: '2941 T.E.', era: 'Tercera Edad', title: 'La Búsqueda de Erebor y Batalla de los Cinco Ejércitos', locationId: 'erebor', desc: 'Bilbo halla el Anillo y Bardo abate al dragón Smaug.' },
+        { id: 'e_ring_found', year: '3001 T.E.', era: 'Tercera Edad', title: 'La Fiesta de Despedida de Bilbo', locationId: 'shire', desc: 'Bilbo deja el Anillo Único a su sobrino Frodo en Bolsón Cerrado.' },
+        { id: 'e_council', year: '25 Oct 3018 T.E.', era: 'Tercera Edad', title: 'El Concilio de Elrond', locationId: 'rivendell', desc: 'Se decide destruir el Anillo en el Monte del Destino y se forma la Comunidad.' },
+        { id: 'e_moria_bridge', year: '15 Ene 3019 T.E.', era: 'Tercera Edad', title: 'Duelo en el Puente de Khazad-dûm', locationId: 'moria', desc: 'Gandalf se enfrenta al Balrog de Morgoth para salvar a la Compañía.' },
+        { id: 'e_helm', year: '3-4 Mar 3019 T.E.', era: 'Tercera Edad', title: 'Batalla de Cuernavilla (Abismo de Helm)', locationId: 'helms_deep', desc: 'Théoden, Aragorn y Gandalf derrotan al ejército de diez mil Uruk-hai.' },
+        { id: 'e_pelennor', year: '15 Mar 3019 T.E.', era: 'Tercera Edad', title: 'Batalla de los Campos del Pelennor', locationId: 'minas_tirith', desc: 'La caballería de Rohan y los Dúnedain rompen el asedio de Minas Tirith.' },
+        { id: 'e_mount_doom', year: '25 Mar 3019 T.E.', era: 'Tercera Edad', title: 'Destrucción del Anillo Único', locationId: 'mount_doom', desc: 'El Anillo cae en las Grietas del Destino y el reino de Sauron se derrumba.' }
+      ],
+      routes: [
+        { id: 'fellowship', name: 'La Comunidad del Anillo', stops: ['shire', 'rivendell', 'moria', 'lothlorien', 'osgiliath', 'mount_doom'], leagues: 1350, desc: 'El viaje épico desde Bolsón Cerrado hasta Orodruin.' },
+        { id: 'erebor_quest', name: 'La Búsqueda de Erebor', stops: ['shire', 'rivendell', 'erebor'], leagues: 950, desc: 'La expedición de Thorin Escudo de Roble y Bilbo Bolsón.' },
+        { id: 'rohan_ride', name: 'Cabalgata de los Rohirrim', stops: ['helms_deep', 'edoras', 'minas_tirith'], leagues: 360, desc: 'La marcha de Théoden en auxilio de Gondor.' }
+      ]
+    };
+
+    const state = {
+      selectedLocId: 'rivendell',
+      age: 'third',
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      activeRouteStops: []
+    };
+
+    function showToast(title, msg) {
+      const el = document.getElementById('toastBanner');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // Navegación por pestañas
+    document.querySelectorAll('#mainNav .nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('#mainNav .nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+        if (tab === 'rpg') init3DGame();
+      });
+    });
+
+    // Generar relieve procedural en SVG
+    function buildMapRelief() {
+      const mGroup = document.getElementById('svgLayerMountains');
+      const peaks = [
+        [495,120,28],[505,155,34],[510,195,38],[515,240,42],[520,290,44],[525,340,40],[512,390,36],[498,435,32],
+        [465,515,30],[515,525,34],[565,535,36],[615,550,32],
+        [745,525,32],[795,525,34],[850,525,32],[735,575,30],[735,630,32]
+      ];
+      mGroup.innerHTML = peaks.map(([x, y, h]) => `
+        <g>
+          <path d="M ${x - h*0.65} ${y} L ${x - h*0.2} ${y - h*0.68} L ${x} ${y - h} L ${x} ${y} Z" fill="#d8cdb4" stroke="#28342f" stroke-width="0.8"/>
+          <path d="M ${x} ${y - h} L ${x + h*0.28} ${y - h*0.55} L ${x + h*0.65} ${y} L ${x} ${y} Z" fill="#6f6a62" stroke="#28342f" stroke-width="0.8"/>
+          <path d="M ${x - h*0.18} ${y - h*0.72} L ${x} ${y - h} L ${x + h*0.18} ${y - h*0.68} L ${x} ${y - h*0.62} Z" fill="#f6f8f6"/>
+        </g>
+      `).join('');
+
+      const drawForest = (id, cx, cy, count, color) => {
+        let html = '';
+        for (let i = 0; i < count; i++) {
+          const angle = i * 2.39996;
+          const r = Math.sqrt(i) * 7.2;
+          const tx = cx + Math.cos(angle) * r * 1.2;
+          const ty = cy + Math.sin(angle) * r * 0.9;
+          html += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="5.5" fill="${color}" stroke="#1b2a27" stroke-width="0.6" opacity="0.88"/>`;
+        }
+        document.getElementById(id).innerHTML = html;
+      };
+      drawForest('forestMirkwood', 720, 260, 48, '#56703f');
+      drawForest('forestLorien', 572, 370, 14, '#cda84f');
+      drawForest('forestFangorn', 532, 438, 16, '#65805f');
+    }
+
+    // Renderizar pines en el Atlas
+    function renderAtlasPins() {
+      const pinsLayer = document.getElementById('svgLayerPins');
+      const query = document.getElementById('atlasSearch').value.trim().toLowerCase();
+      pinsLayer.innerHTML = ARDA_DATA.locations.map(loc => {
+        if (query && !loc.name.toLowerCase().includes(query) && !loc.region.toLowerCase().includes(query)) return '';
+        const isSelected = loc.id === state.selectedLocId;
+        const fill = loc.category === 'Capital' ? '#e3b451' : loc.category === 'Fortaleza' ? '#a2382c' : loc.category === 'Refugio Élfico' ? '#5f9a94' : '#f3e6c4';
+        const stroke = isSelected ? '#a2382c' : '#1b2a27';
+        return `
+          <g class="poi-marker" data-id="${loc.id}" transform="translate(${loc.x}, ${loc.y})">
+            ${isSelected ? `<circle r="14" fill="none" stroke="#a2382c" stroke-width="2" class="pulse-ring"/>` : ''}
+            <circle r="${isSelected ? 9.5 : 7.5}" fill="${fill}" stroke="${stroke}" stroke-width="${isSelected ? 2.6 : 1.8}"/>
+            <circle r="2.2" fill="#1b2a27"/>
+            <text y="-12" text-anchor="middle" font-family="Grenze Gotisch" font-size="${isSelected ? 15 : 13}" font-weight="600" fill="#1b2a27" style="text-shadow:0 0 3px #f6ebce,0 0 6px #f6ebce">${loc.name}</text>
+          </g>
+        `;
+      }).join('');
+
+      pinsLayer.querySelectorAll('.poi-marker').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectLocation(el.dataset.id);
+        });
+      });
+    }
+
+    function selectLocation(id) {
+      state.selectedLocId = id;
+      document.getElementById('quickJumpSelect').value = id;
+      renderAtlasPins();
+      renderLocationCard();
+    }
+
+    function renderLocationCard() {
+      const loc = ARDA_DATA.locations.find(l => l.id === state.selectedLocId) || ARDA_DATA.locations[0];
+      const chars = loc.characters.map(cid => ARDA_DATA.characters.find(c => c.id === cid)).filter(Boolean);
+      const evs = loc.events.map(eid => ARDA_DATA.events.find(e => e.id === eid)).filter(Boolean);
+      document.getElementById('locationDetailCard').innerHTML = `
+        <svg viewBox="0 0 400 130" class="w-full h-auto block">
+          <defs><linearGradient id="cardSky" x2="0" y2="1"><stop stop-color="#4c8cb4"/><stop offset="1" stop-color="#f0dfa8"/></linearGradient></defs>
+          <rect width="400" height="130" fill="url(#cardSky)"/>
+          <path d="M0 95 L70 40 L130 82 L205 26 L285 84 L345 46 L400 88 V130 H0 Z" fill="#8fa59a"/>
+          <path d="M0 105 Q120 82 220 98 T400 92 V130 H0 Z" fill="#93ad55"/>
+          <rect x="176" y="74" width="48" height="34" fill="#f6ebce" stroke="#1b2a27"/>
+          <polygon points="170,74 200,48 230,74" fill="#a2382c"/>
+        </svg>
+        <div class="p-4 sm:p-5 space-y-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#a2382c]">${loc.category} · ${loc.region}</span>
+            <h2 class="font-cinzel text-3xl font-semibold text-[#1b2a27]">${loc.name}</h2>
+            <p class="text-xs italic text-[#6d4a2a]">${loc.altNames}</p>
+          </div>
+          <p class="text-sm leading-relaxed">${loc.summary}</p>
+          <div class="p-3 rounded bg-[#f6ebce] border border-[#1b2a27]/20 text-xs space-y-1">
+            <strong class="font-cinzel text-sm text-[#1b2a27] block">Estado en la Edad seleccionada:</strong>
+            <p>${loc.states[state.age]}</p>
+          </div>
+          <div>
+            <strong class="text-xs font-cinzel uppercase text-[#6d4a2a] block mb-1">Personajes vinculados:</strong>
+            <div class="flex flex-wrap gap-1.5">
+              ${chars.map(c => `<span class="ficha-tag text-xs font-bold">${c.name}</span>`).join('')}
+            </div>
+          </div>
+          <div>
+            <strong class="text-xs font-cinzel uppercase text-[#6d4a2a] block mb-1">Acontecimientos:</strong>
+            <ul class="text-xs space-y-1">
+              ${evs.map(e => `<li><strong>${e.year}:</strong> ${e.title}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // Zoom y paneo del Atlas
+    function updateMapTransform() {
+      document.getElementById('mapWorldGroup').setAttribute('transform', `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`);
+      document.getElementById('coordHud').textContent = `Coord. Arda: ${Math.round(245 - state.panX*0.1)}° O, ${Math.round(54 + state.panY*0.1)}° N · Zoom ${state.zoom.toFixed(1)}x`;
+    }
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => { state.zoom = Math.min(2.6, state.zoom + 0.25); updateMapTransform(); });
+    document.getElementById('btnZoomOut').addEventListener('click', () => { state.zoom = Math.max(0.8, state.zoom - 0.25); updateMapTransform(); });
+    document.getElementById('btnZoomReset').addEventListener('click', () => { state.zoom = 1; state.panX = 0; state.panY = 0; updateMapTransform(); });
+    document.getElementById('ageSelector').addEventListener('change', (e) => { state.age = e.target.value; renderLocationCard(); });
+    document.getElementById('atlasSearch').addEventListener('input', renderAtlasPins);
+
+    document.querySelectorAll('.layer-toggle').forEach(chk => {
+      chk.addEventListener('change', () => {
+        chk.parentElement.classList.toggle('active', chk.checked);
+        const target = chk.dataset.layer === 'settlements' ? document.getElementById('svgLayerPins') : document.getElementById('layer-' + chk.dataset.layer);
+        if (target) target.style.display = chk.checked ? '' : 'none';
+      });
+    });
+
+    // Enciclopedia, Cronología, Rutas y Traductor
+    function renderEncyclopedia() {
+      const q = document.getElementById('encySearch').value.toLowerCase();
+      const cat = document.getElementById('encyCategory').value;
+      const items = [];
+      if (cat === 'all' || cat === 'location') ARDA_DATA.locations.forEach(l => items.push({ type: 'Lugar', title: l.name, sub: l.region, text: l.summary, locId: l.id }));
+      if (cat === 'all' || cat === 'character') ARDA_DATA.characters.forEach(c => items.push({ type: c.lineage, title: c.name, sub: c.title, text: c.bio, locId: c.locationId }));
+      if (cat === 'all' || cat === 'artifact') ARDA_DATA.artifacts.forEach(a => items.push({ type: 'Reliquia', title: a.name, sub: a.origin, text: a.bio }));
+
+      document.getElementById('encyclopediaGrid').innerHTML = items
+        .filter(i => !q || i.title.toLowerCase().includes(q) || i.text.toLowerCase().includes(q))
+        .map(i => `
+          <article class="hoja p-4 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase text-[#a2382c]">${i.type} · ${i.sub}</span>
+              <h3 class="font-cinzel text-2xl font-semibold text-[#1b2a27] mt-0.5">${i.title}</h3>
+              <p class="text-sm mt-2">${i.text}</p>
+            </div>
+            ${i.locId ? `<button class="ficha-tag text-xs font-bold w-max" onclick="jumpToAtlas('${i.locId}')">Ver en el Atlas →</button>` : ''}
+          </article>
+        `).join('');
+    }
+
+    window.jumpToAtlas = (locId) => {
+      document.querySelector('#mainNav [data-tab="atlas"]').click();
+      selectLocation(locId);
+    };
+
+    function renderTimeline(era = 'all') {
+      document.getElementById('timelineList').innerHTML = ARDA_DATA.events
+        .filter(e => era === 'all' || e.era === era)
+        .map(e => `
+          <li class="cronica-item py-1">
+            <span class="font-cinzel text-lg text-[#e3b451] font-semibold">${e.year} · ${e.era}</span>
+            <h3 class="font-cinzel text-xl text-[#ecdcb4]">${e.title}</h3>
+            <p class="text-sm text-[#efe4c6]/90">${e.desc}</p>
+            <button class="mt-1 text-xs text-[#5f9a94] underline" onclick="jumpToAtlas('${e.locationId}')">Ubicar escenario en Atlas</button>
+          </li>
+        `).join('');
+    }
+
+    function renderRoutes() {
+      document.getElementById('canonicalRoutesList').innerHTML = ARDA_DATA.routes.map(r => `
+        <button class="w-full text-left p-3 rounded bg-[#f6ebce] border border-[#1b2a27]/25 hover:border-[#a2382c]" onclick="activateRoute('${r.id}')">
+          <strong class="font-cinzel text-lg text-[#1b2a27] block">${r.name}</strong>
+          <span class="text-xs text-[#6d4a2a]">${r.leagues} leguas · ${r.desc}</span>
+        </button>
+      `).join('');
+    }
+
+    window.activateRoute = (routeId) => {
+      const r = ARDA_DATA.routes.find(x => x.id === routeId);
+      if (!r) return;
+      state.activeRouteStops = r.stops;
+      const pts = r.stops.map(sid => ARDA_DATA.locations.find(l => l.id === sid)).filter(Boolean);
+      const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+      document.getElementById('activeRouteTrailBg').setAttribute('d', d);
+      document.getElementById('activeRouteTrail').setAttribute('d', d);
+      document.getElementById('routeSummaryStats').textContent = `Distancia: ${r.leagues} leguas · ${pts.length} etapas`;
+      document.getElementById('routeStepsContainer').innerHTML = pts.map((p, i) => `
+        <div class="p-2.5 rounded bg-[#f6ebce] border border-[#1b2a27]/20 text-sm">
+          <strong>Etapa ${i + 1}: ${p.name}</strong> — ${p.summary}
+        </div>
+      `).join('');
+    };
+
+    // Traductor de Tolkien
+    const RUNE_MAP = { a:'ᚪ', b:'ᛒ', c:'ᚲ', d:'ᛞ', e:'ᛖ', f:'ᚠ', g:'ᚷ', h:'ᚻ', i:'ᛁ', j:'ᛄ', k:'ᚲ', l:'ᛚ', m:'ᛗ', n:'ᚾ', o:'ᚩ', p:'ᛈ', q:'ᚲ', r:'ᚱ', s:'ᛋ', t:'ᛏ', u:'ᚢ', v:'ᚹ', w:'ᚹ', x:'ᛉ', y:'ᛇ', z:'ᛉ' };
+    const DICT = {
+      sindarin: { 'amigo':'mellon', 'habla':'pedo', 'entra':'minno', 'estrella':'gil', 'luz':'galad', 'rey':'aran', 'espada':'megil', 'sombra':'gwath', 'fuego':'naur', 'anillo':'cor', 'camino':'râd', 'corazón':'gûr' },
+      quenya: { 'amigo':'meldo', 'estrella':'elen', 'luz':'calma', 'rey':'aran', 'espada':'macil', 'sombra':'lómë', 'fuego':'nár', 'anillo':'corma', 'camino':'tië', 'corazón':'óre' },
+      khuzdul: { 'amigo':'nâla', 'rey':'uzbad', 'montaña':'gabil', 'fuego':'zarag', 'hacha':'baruk', 'enano':'khazâd' },
+      blackspeech: { 'anillo':'nazg', 'sombra':'burz', 'fuego':'ghâsh', 'rey':'durbatulûk', 'oscuridad':'krimp' }
+    };
+
+    function translateTolkien() {
+      const lang = document.getElementById('tolkienLangSelect').value;
+      const raw = document.getElementById('tolkienInputText').value.trim();
+      const lower = raw.toLowerCase();
+      let out = '';
+      const gloss = [];
+
+      if (lower.includes('estrella brille')) {
+        out = lang === 'sindarin' ? "Elen síla lúmenn' omentielvo" : "Elen síla lúmenn' omentielvo";
+        gloss.push(['Elen', 'Estrella (Quenya)'], ['síla', 'Brilla'], ["lúmenn'", 'Sobre la hora'], ['omentielvo', 'De nuestro encuentro']);
+      } else if (lower.includes('amigo, habla')) {
+        out = lang === 'sindarin' ? 'Pedo mellon a minno' : 'Quetë meldo ar mitta';
+        gloss.push(['Pedo', 'Habla'], ['mellon', 'Amigo'], ['minno', 'Entra']);
+      } else if (lower.includes('un anillo')) {
+        out = 'Ash nazg durbatulûk, ash nazg gimbatul';
+        gloss.push(['Ash nazg', 'Un Anillo'], ['durbatulûk', 'Para gobernarlos a todos']);
+      } else {
+        const words = lower.replace(/[.,!?¡¿]/g, '').split(/\s+/);
+        out = words.map(w => {
+          if (DICT[lang][w]) {
+            gloss.push([DICT[lang][w], w]);
+            return DICT[lang][w];
+          }
+          return w;
+        }).join(' ');
+      }
+
+      document.getElementById('tolkienResultLangBadge').textContent = lang.toUpperCase();
+      document.getElementById('tolkienTranslatedText').textContent = out || '—';
+      document.getElementById('tolkienRunicText').textContent = out.toLowerCase().split('').map(ch => RUNE_MAP[ch] || ch).join('');
+      document.getElementById('tolkienGlossaryList').innerHTML = gloss.map(([k, v]) => `<div class="p-2 rounded bg-[#f6ebce] border border-[#1b2a27]/20"><strong>${k}</strong>: ${v}</div>`).join('');
+    }
+
+    document.getElementById('btnTranslateTolkien').addEventListener('click', translateTolkien);
+    document.querySelectorAll('.tolkien-preset').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('tolkienInputText').value = b.dataset.text;
+      translateTolkien();
+    }));
+
+    // ==================== MOTOR RPG 3D CON THREE.JS ====================
+    let rpgInitialized = false;
+    const LINEAGES = [
+      { id: 'dunedain', name: 'Montaraz Dúnedain', skill: 'Flecha del Norte', speed: 0.24, desc: 'Rastreador de Eriador con gran velocidad y alcance.' },
+      { id: 'elf', name: 'Elfo de Imladris', skill: 'Luz de Varda', speed: 0.26, desc: 'Agilidad élfica y resplandor contra las sombras.' },
+      { id: 'hobbit', name: 'Hobbit de la Comarca', skill: 'Paso Silencioso', speed: 0.22, desc: 'Sigilo natural y resistencia al poder del Anillo.' },
+      { id: 'dwarf', name: 'Enano de Erebor', skill: 'Golpe de Khazad', speed: 0.20, desc: 'Gran vigor y ataque devastador con hacha.' }
+    ];
+
+    const rpgState = {
+      heroName: 'Amdir de Eriador',
+      lineage: LINEAGES[0],
+      zone: 0,
+      hp: 100,
+      will: 100,
+      questsDone: 0,
+      inventory: ['Espada Élfica', 'Lembas (x2)'],
+      keys: {}
+    };
+
+    function init3DGame() {
+      if (rpgInitialized || !window.THREE) return;
+      rpgInitialized = true;
+
+      const container = document.getElementById('rpg3dContainer');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x4c8cb4);
+      scene.fog = new THREE.FogExp2(0x8ebfb2, 0.014);
+
+      const camera = new THREE.PerspectiveCamera(52, container.clientWidth / container.clientHeight, 0.1, 300);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      container.appendChild(renderer.domElement);
+
+      const hemiLight = new THREE.HemisphereLight(0xf6ebce, 0x243a36, 0.9);
+      scene.add(hemiLight);
+      const dirLight = new THREE.DirectionalLight(0xfff3da, 1.15);
+      dirLight.position.set(25, 40, 20);
+      dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      // Terreno
+      const groundGeo = new THREE.PlaneGeometry(140, 140, 32, 32);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x56703f, roughness: 0.85 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Río brillante
+      const river = new THREE.Mesh(
+        new THREE.PlaneGeometry(12, 140),
+        new THREE.MeshStandardMaterial({ color: 0x4e8b8f, roughness: 0.2, metalness: 0.3 })
+      );
+      river.rotation.x = -Math.PI / 2;
+      river.position.set(14, 0.05, 0);
+      scene.add(river);
+
+      // Puente de piedra
+      const bridge = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 0.7, 5),
+        new THREE.MeshStandardMaterial({ color: 0xe6d3a3, roughness: 0.7 })
+      );
+      bridge.position.set(14, 0.35, 0);
+      bridge.castShadow = true;
+      scene.add(bridge);
+
+      // Torre / Pabellón de Imladris
+      const tower = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.5, 3.2, 11, 12),
+        new THREE.MeshStandardMaterial({ color: 0xf6ebce })
+      );
+      tower.position.set(-14, 5.5, -14);
+      tower.castShadow = true;
+      scene.add(tower);
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(3.4, 4, 12),
+        new THREE.MeshStandardMaterial({ color: 0xa2382c })
+      );
+      roof.position.set(-14, 13, -14);
+      scene.add(roof);
+
+      // Árboles del bosque
+      for (let i = 0; i < 45; i++) {
+        const tx = (Math.random() - 0.5) * 110;
+        const tz = (Math.random() - 0.5) * 110;
+        if (Math.abs(tx - 14) < 9 || (Math.abs(tx) < 8 && Math.abs(tz) < 8)) continue;
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 2.2), new THREE.MeshStandardMaterial({ color: 0x4a3525 }));
+        trunk.position.y = 1.1;
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4.5, 8), new THREE.MeshStandardMaterial({ color: 0x2d4a2b }));
+        crown.position.y = 4;
+        crown.castShadow = true;
+        tree.add(trunk, crown);
+        tree.position.set(tx, 0, tz);
+        scene.add(tree);
+      }
+
+      // Héroe 3D
+      const hero = new THREE.Group();
+      const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.8, 10), new THREE.MeshStandardMaterial({ color: 0x243a36 }));
+      cloak.position.y = 0.9;
+      cloak.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf0cfa8 }));
+      head.position.y = 2.05;
+      hero.add(cloak, head);
+      scene.add(hero);
+
+      // NPC Elrond
+      const npc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 2.1, 10), new THREE.MeshStandardMaterial({ color: 0xe3b451 }));
+      npc.position.set(-10, 1.05, -10);
+      scene.add(npc);
+
+      let camAngle = 0;
+      let camDist = 14;
+      let dragging = false;
+      let prevX = 0;
+
+      container.addEventListener('mousedown', e => { dragging = true; prevX = e.clientX; });
+      window.addEventListener('mouseup', () => dragging = false);
+      window.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        camAngle -= (e.clientX - prevX) * 0.008;
+        prevX = e.clientX;
+      });
+      container.addEventListener('wheel', e => {
+        e.preventDefault();
+        camDist = Math.max(6, Math.min(28, camDist + e.deltaY * 0.01));
+      }, { passive: false });
+
+      window.addEventListener('keydown', e => rpgState.keys[e.key.toLowerCase()] = true);
+      window.addEventListener('keyup', e => rpgState.keys[e.key.toLowerCase()] = false);
+
+      function logRpg(msg) {
+        const log = document.getElementById('rpgEventLog');
+        log.innerHTML = `<div>• ${msg}</div>` + log.innerHTML;
+      }
+
+      document.getElementById('btnTouchInteract').addEventListener('click', () => {
+        if (hero.position.distanceTo(npc.position) < 6) {
+          document.getElementById('rpgDialogueBox').classList.remove('hidden');
+          document.getElementById('dialogueSpeaker').textContent = 'Elrond Medioelfo';
+          document.getElementById('dialogueText').textContent = `Bienvenido a Imladris, ${rpgState.heroName}. Cruza el puente de piedra hacia el este para vigilar los pasos de las Montañas Nubladas.`;
+          logRpg('Has hablado con Elrond en Imladris.');
+        } else {
+          showToast('Sin aliados cerca', 'Acércate a la torre de Elrond (figura dorada) para hablar.');
+        }
+      });
+
+      document.getElementById('btnCloseDialogue').addEventListener('click', () => {
+        document.getElementById('rpgDialogueBox').classList.add('hidden');
+      });
+
+      document.getElementById('btnToggleRpgFullscreen').addEventListener('click', () => {
+        const wrap = document.getElementById('rpg3dWrapper');
+        if (!document.fullscreenElement) wrap.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const spd = rpgState.lineage.speed;
+        let dx = 0, dz = 0;
+        if (rpgState.keys['w'] || rpgState.keys['arrowup']) dz -= 1;
+        if (rpgState.keys['s'] || rpgState.keys['arrowdown']) dz += 1;
+        if (rpgState.keys['a'] || rpgState.keys['arrowleft']) dx -= 1;
+        if (rpgState.keys['d'] || rpgState.keys['arrowright']) dx += 1;
+
+        if (dx !== 0 || dz !== 0) {
+          const sin = Math.sin(camAngle);
+          const cos = Math.cos(camAngle);
+          hero.position.x += (dx * cos + dz * sin) * spd;
+          hero.position.z += (dz * cos - dx * sin) * spd;
+          hero.rotation.y = Math.atan2(dx * cos + dz * sin, dz * cos - dx * sin);
+        }
+
+        camera.position.x = hero.position.x + Math.sin(camAngle) * camDist;
+        camera.position.z = hero.position.z + Math.cos(camAngle) * camDist;
+        camera.position.y = hero.position.y + camDist * 0.55;
+        camera.lookAt(hero.position.x, hero.position.y + 1.2, hero.position.z);
+
+        renderer.render(scene, camera);
+      }
+      animate();
+      logRpg('Mundo 3D de la Tierra Media inicializado.');
+    }
+
+    // Creación de personaje
+    document.getElementById('lineageCardsGrid').innerHTML = LINEAGES.map((l, idx) => `
+      <label class="p-3 rounded bg-[#f6ebce] border-2 ${idx === 0 ? 'border-[#a2382c]' : 'border-[#1b2a27]/20'} cursor-pointer block">
+        <input type="radio" name="lineageRadio" value="${l.id}" ${idx === 0 ? 'checked' : ''} class="hidden">
+        <strong class="font-cinzel text-lg text-[#1b2a27] block">${l.name}</strong>
+        <span class="text-xs font-bold text-[#a2382c] block">Habilidad: ${l.skill}</span>
+        <span class="text-xs text-[#1b2a27]/80">${l.desc}</span>
+      </label>
+    `).join('');
+
+    document.querySelectorAll('input[name="lineageRadio"]').forEach(r => {
+      r.addEventListener('change', () => {
+        document.querySelectorAll('#lineageCardsGrid label').forEach(lbl => lbl.classList.replace('border-[#a2382c]', 'border-[#1b2a27]/20'));
+        r.parentElement.classList.replace('border-[#1b2a27]/20', 'border-[#a2382c]');
+        rpgState.lineage = LINEAGES.find(l => l.id === r.value) || LINEAGES[0];
+      });
+    });
+
+    document.getElementById('btnStartAdventure').addEventListener('click', () => {
+      rpgState.heroName = document.getElementById('heroNameInput').value.trim() || 'Viajero de Arda';
+      document.getElementById('hudHeroName').textContent = rpgState.heroName;
+      document.getElementById('hudHeroLineage').textContent = rpgState.lineage.name;
+      document.getElementById('hudAvatarBadge').textContent = rpgState.heroName[0].toUpperCase();
+      document.getElementById('skillBtnLabel').textContent = rpgState.lineage.skill + ' (Q)';
+      document.getElementById('charCreatorOverlay').classList.add('hidden');
+      init3DGame();
+    });
+
+    document.getElementById('btnOpenCharCreator').addEventListener('click', () => {
+      document.getElementById('charCreatorOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('btnRpgSave').addEventListener('click', () => {
+      localStorage.setItem('arda_rpg_save', JSON.stringify({ name: rpgState.heroName, lineage: rpgState.lineage.id }));
+      showToast('Progreso Guardado', 'Tu partida ha quedado registrada en este navegador.');
+    });
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      buildMapRelief();
+      renderAtlasPins();
+      renderLocationCard();
+      renderEncyclopedia();
+      renderTimeline();
+      renderRoutes();
+      translateTolkien();
+
+      const qSelect = document.getElementById('quickJumpSelect');
+      qSelect.innerHTML = ARDA_DATA.locations.map(l => `<option value="${l.id}">${l.name} (${l.region})</option>`).join('');
+      qSelect.value = state.selectedLocId;
+      qSelect.addEventListener('change', () => selectLocation(qSelect.value));
+
+      document.getElementById('encySearch').addEventListener('input', renderEncyclopedia);
+      document.getElementById('encyCategory').addEventListener('change', renderEncyclopedia);
+      document.querySelectorAll('.era-filter-btn').forEach(b => b.addEventListener('click', () => renderTimeline(b.dataset.era)));
+
+      document.getElementById('rpgQuestsList').innerHTML = `
+        <div class="p-2.5 rounded bg-[#f6ebce] border border-[#1b2a27]/20"><strong>1. Consejo en Imladris:</strong> Habla con Elrond junto a la torre.</div>
+        <div class="p-2.5 rounded bg-[#f6ebce] border border-[#1b2a27]/20"><strong>2. El Puente del Bruinen:</strong> Cruza hacia las estribaciones orientales.</div>
+      `;
+      document.getElementById('rpgInventoryGrid').innerHTML = rpgState.inventory.map(item => `<div class="p-2 rounded bg-[#f6ebce] border border-[#1b2a27]/20 font-bold">${item}</div>`).join('');
+    });
+  </script>
+</body>
+</html>
