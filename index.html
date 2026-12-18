@@ -5,31 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tierra Media: Atlas Cartográfico de Arda</title>
   <meta name="description" content="Atlas interactivo y aventura narrativa de J.R.R. Tolkien, El Señor de los Anillos.">
-  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="estilo_visual.css">
   <style>
-    /* Ajustes ligeros complementarios para la aventura */
     .layout-juego { display: grid; grid-template-columns: 1fr; gap: 20px; }
-    @media (min-width: 860px) { .layout-juego { grid-template-columns: 1.5fr 1fr; } }
-    .estado-jugador { display: grid; gap: 10px; }
+    @media (min-width: 860px) { .layout-juego { grid-template-columns: 1.55fr 1fr; } }
+    .estado-jugador { display: grid; gap: 12px; align-content: start; }
     .decisiones { display: grid; gap: 10px; margin-top: 16px; }
     .mapa-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
       width: 100%;
     }
     .nodo-mapa {
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
       padding: 12px 8px; border: 1px solid #1b2a2766; border-radius: var(--radio);
       background: #f6ebcee8; color: var(--tinta); text-align: center;
       transition: .18s;
     }
     .nodo-mapa:hover { transform: translateY(-2px); border-color: var(--rubia); }
-    .nodo-mapa.actual { outline: 2px solid var(--rubia); background: #fff7e0; }
-    .inventario-lista { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .nodo-mapa.actual { outline: 2px solid var(--rubia); background: #fff7e0; box-shadow: 0 4px 12px #0004; }
+    .nodo-mapa.visitado { background: #e8dbb8; border-color: var(--verdin); }
+    .inventario-lista { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .relato { font-size: 18.5px; line-height: 1.65; color: var(--tinta); }
     .relato p { margin: 0 0 12px; }
-    .registro-box { display: grid; gap: 12px; max-width: 480px; margin-top: 12px; }
+    .registro-box { display: grid; gap: 12px; max-width: 500px; margin-top: 12px; }
+    .ruta-barra {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 8px 12px; margin-bottom: 14px;
+      background: #1b2a2712; border-left: 3px solid var(--rubia);
+      border-radius: 3px; font-size: 15px; color: var(--tinta);
+    }
+    .bitacora {
+      margin: 6px 0 0; padding-left: 18px;
+      font-size: 14.5px; color: var(--texto-suave);
+      max-height: 170px; overflow-y: auto;
+    }
+    .bitacora li { margin-bottom: 4px; }
+    .alerta-efecto {
+      display: inline-block; padding: 4px 10px; margin-top: 8px;
+      border-radius: 3px; background: #e3b4512b; border: 1px solid var(--oro);
+      font-size: 14.5px; color: var(--tinta);
+    }
+    .controles-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
   </style>
 </head>
 <body>
@@ -43,7 +61,10 @@
       <a href="#cronica">Crónica</a>
       <a href="#musica">Banda Sonora</a>
     </nav>
-    <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+    <div class="controles-audio">
+      <button id="btn-sfx" class="boton secundario" type="button" aria-pressed="true">
+        Efectos: Sí
+      </button>
       <button id="btn-musica" class="boton secundario" type="button" aria-pressed="false">
         Música: Apagada
       </button>
@@ -57,7 +78,7 @@
       <h1>Atlas Cartográfico de Arda</h1>
       <p class="suave">
         Año 3018 de la Tercera Edad. Una sombra vuelve a extenderse desde la tierra de Mordor.
-        Escribe tu nombre para comenzar tu misión en la Tierra Media.
+        Escribe tu nombre para comenzar tu viaje desde La Comarca hasta el Monte del Destino.
       </p>
 
       <div id="bloque-registro" class="registro-box">
@@ -95,6 +116,9 @@
       <!-- Relato y misiones (Pergamino) -->
       <article class="hoja">
         <div class="dentro">
+          <div id="barra-ruta" class="ruta-barra">
+            <strong>Capítulo 0 de 9</strong> · Origen: <span>La Comarca</span> → Destino final: <span>Orodruin (Mordor)</span>
+          </div>
           <p id="mision-etapa" class="tipo">Prólogo · La Comarca</p>
           <h2 id="mision-titulo">Una sombra en el pasado</h2>
           <div id="mision-relato" class="relato" style="margin-top:12px;">
@@ -103,9 +127,10 @@
               un anillo de oro simple aguarda sobre la mesa. El mago Gandalf el Gris te observa con gravedad antes de partir.
             </p>
             <p>
-              Ingresa tu nombre arriba y pulsa <strong>«Iniciar la aventura»</strong> para emprender el camino hacia Rivendel.
+              Ingresa tu nombre arriba y pulsa <strong>«Iniciar la aventura»</strong> para emprender el camino hacia el este.
             </p>
           </div>
+          <div id="ultimo-efecto"></div>
           <div id="mision-opciones" class="decisiones"></div>
         </div>
       </article>
@@ -123,369 +148,4 @@
           <div style="display:flex; justify-content:space-between;">
             <span>Coraje / Voluntad</span><span id="val-coraje">100%</span>
           </div>
-          <span class="medidor"><i id="barra-coraje" style="width:100%"></i></span>
-        </div>
-        <div>
-          <span class="suave">Ubicación actual:</span>
-          <div id="hud-lugar" style="font-weight:700; color:var(--oro);">La Comarca (Hobbiton)</div>
-        </div>
-        <div>
-          <span class="suave">Inventario y reliquias:</span>
-          <div id="hud-inventario" class="inventario-lista">
-            <span class="ficha">Capa de viaje</span>
-          </div>
-        </div>
-        <div>
-          <span class="suave">Diario de misiones:</span>
-          <div id="hud-progreso" class="suave" style="margin-top:4px;">Sin iniciar</div>
-        </div>
-      </aside>
-    </section>
-
-    <!-- Mapa interactivo -->
-    <section id="mapa" class="panel">
-      <h2>Mapa Interactivo de la Tierra Media</h2>
-      <p class="suave" style="margin:6px 0 12px;">
-        Pulsa cualquier región para consultar su ficha histórica y cambiar la banda sonora de la zona.
-      </p>
-      <div class="mapa" style="padding:20px;">
-        <div class="mapa-grid" id="grid-mapa"></div>
-      </div>
-      <div id="ficha-mapa" class="subtitulo" style="margin-top:12px; text-align:left;">
-        <b>La Comarca</b> Tierra verde y apacible de los Hobbits en Eriador.
-      </div>
-    </section>
-
-    <!-- Reproductor de YouTube integrado -->
-    <section id="musica" class="panel" aria-label="Banda sonora">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
-        <div style="flex:1; min-width:240px;">
-          <h3>Banda Sonora</h3>
-          <p id="estado-musica" class="suave" style="margin:4px 0 12px;">
-            Selecciona una región o avanza en la aventura y pulsa «Música» para reproducir.
-          </p>
-          <div class="filtros" aria-label="Selector de música por región">
-            <button type="button" class="btn-zona activo" data-zona="general">General</button>
-            <button type="button" class="btn-zona" data-zona="rivendel">Rivendel</button>
-            <button type="button" class="btn-zona" data-zona="moria">Moria</button>
-            <button type="button" class="btn-zona" data-zona="mordor1">Mordor I</button>
-            <button type="button" class="btn-zona" data-zona="mordor2">Mordor II</button>
-          </div>
-        </div>
-        <div style="width:100%; max-width:360px; aspect-ratio:16/9; border-radius:var(--radio); overflow:hidden; border:1px solid var(--linea);">
-          <iframe
-            id="reproductor-yt"
-            width="100%"
-            height="100%"
-            src=""
-            title="Música de El Señor de los Anillos"
-            frameborder="0"
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowfullscreen>
-          </iframe>
-        </div>
-      </div>
-    </section>
-
-    <!-- Crónica de nombres canónicos -->
-    <section id="cronica" class="hoja">
-      <div class="dentro">
-        <h2>Crónica y Nombres Canónicos</h2>
-        <p class="tipo">Tercera Edad · La Guerra del Anillo (3018–3019)</p>
-        <ul class="cronica" style="color:var(--tinta);">
-          <li>
-            <time>3018</time>
-            <div><strong>La Comarca y Bree:</strong> Partida de Hobbiton hacia la posada del Póney Pisador en Bree, donde Aragorn (Trancos) se une como guía.</div>
-          </li>
-          <li>
-            <time>Oct 3018</time>
-            <div><strong>Rivendel (Imladris):</strong> En el Concilio de Elrond se forma la Compañía del Anillo junto a Gandalf, Aragorn, Boromir, Legolas, Gimli, Frodo, Sam, Merry y Pippin.</div>
-          </li>
-          <li>
-            <time>Ene 3019</time>
-            <div><strong>Minas de Moria (Khazad-dûm):</strong> Cruce bajo las Montañas Nubladas, la Cámara de Mazarbul y el enfrentamiento en el Puente de Khazad-dûm.</div>
-          </li>
-          <li>
-            <time>Mar 3019</time>
-            <div><strong>Mordor (Orodruin):</strong> Llegada a la Tierra Negra y las Grietas del Destino en el Monte del Destino.</div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-  </main>
-
-  <script>
-    /* ---------- 1. Música de YouTube por región ---------- */
-    const PISTAS_ZONA = {
-      general:  { nombre: 'Música de El Señor de los Anillos', url: 'https://www.youtube.com/embed/NsatIdFMB4M?autoplay=1&loop=1&playlist=NsatIdFMB4M' },
-      rivendel: { nombre: 'Rivendel (Imladris)',               url: 'https://www.youtube.com/embed/62j1xAdYKAQ?autoplay=1&loop=1&playlist=62j1xAdYKAQ' },
-      moria:    { nombre: 'Minas de Moria (Khazad-dûm)',       url: 'https://www.youtube.com/embed/Or2QHt7BEgI?autoplay=1&loop=1&playlist=Or2QHt7BEgI' },
-      mordor1:  { nombre: 'Mordor (Pista I)',                  url: 'https://www.youtube.com/embed/jnf2oO2TJ_g?autoplay=1&loop=1&playlist=jnf2oO2TJ_g' },
-      mordor2:  { nombre: 'Mordor (Pista II)',                 url: 'https://www.youtube.com/embed/dGYHaMeuKtY?autoplay=1&loop=1&playlist=dGYHaMeuKtY' }
-    };
-
-    let zonaActual = 'general';
-    let musicaActiva = false;
-    const btnMusica = document.getElementById('btn-musica');
-    const iframeYT = document.getElementById('reproductor-yt');
-    const estadoMusica = document.getElementById('estado-musica');
-    const botonesZona = document.querySelectorAll('.btn-zona');
-
-    function actualizarReproductor() {
-      const pista = PISTAS_ZONA[zonaActual];
-      botonesZona.forEach((b) => b.classList.toggle('activo', b.dataset.zona === zonaActual));
-      if (musicaActiva) {
-        iframeYT.src = pista.url;
-        btnMusica.textContent = 'Música: Encendida';
-        btnMusica.setAttribute('aria-pressed', 'true');
-        estadoMusica.textContent = 'Reproduciendo ahora: ' + pista.nombre;
-      } else {
-        iframeYT.src = '';
-        btnMusica.textContent = 'Música: Apagada';
-        btnMusica.setAttribute('aria-pressed', 'false');
-        estadoMusica.textContent = 'Pausado · Zona seleccionada: ' + pista.nombre;
-      }
-    }
-
-    function cambiarZonaMusica(nuevaZona) {
-      if (!PISTAS_ZONA[nuevaZona] || nuevaZona === zonaActual) return;
-      zonaActual = nuevaZona;
-      actualizarReproductor();
-    }
-
-    btnMusica.addEventListener('click', () => {
-      musicaActiva = !musicaActiva;
-      actualizarReproductor();
-    });
-
-    botonesZona.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        zonaActual = btn.dataset.zona;
-        actualizarReproductor();
-      });
-    });
-
-    /* ---------- 2. Datos del Mapa ---------- */
-    const LUGARES_MAPA = [
-      { id: 'comarca',   nombre: 'La Comarca',     sub: 'Hobbiton',     zona: 'general',  desc: 'Tierra verde y apacible de los Hobbits en Eriador, hogar de Bolsón Cerrado.' },
-      { id: 'bree',      nombre: 'Bree',           sub: 'Póney Pisador',zona: 'general',  desc: 'Encrucijada del Camino del Este donde hombres y hobbits se reúnen; refugio de Aragorn.' },
-      { id: 'rivendel',  nombre: 'Rivendel',       sub: 'Imladris',     zona: 'rivendel', desc: 'La Última Morada Sencilla al este del mar, gobernada por Elrond Medio Elfo.' },
-      { id: 'moria',     nombre: 'Minas de Moria', sub: 'Khazad-dûm',   zona: 'moria',    desc: 'Antiguo reino subterráneo de los enanos bajo las Montañas Nubladas.' },
-      { id: 'lothlorien',nombre: 'Lothlórien',     sub: 'Caras Galadhon',zona: 'rivendel',desc: 'El Bosque Dorado, custodiado por la Dama Galadriel y el Señor Celeborn.' },
-      { id: 'mordor',    nombre: 'Mordor',         sub: 'Orodruin',     zona: 'mordor1',  desc: 'La Tierra Negra de Sauron, donde se alza Barad-dûr y arde el Monte del Destino.' }
-    ];
-
-    const gridMapa = document.getElementById('grid-mapa');
-    const fichaMapa = document.getElementById('ficha-mapa');
-
-    function renderMapa(lugarActivoId) {
-      gridMapa.innerHTML = '';
-      LUGARES_MAPA.forEach((lugar) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'nodo-mapa' + (lugar.id === lugarActivoId ? ' actual' : '');
-        btn.innerHTML = `<span class="marcador">◆</span><strong>${lugar.nombre}</strong><small>${lugar.sub}</small>`;
-        btn.addEventListener('click', () => {
-          fichaMapa.innerHTML = `<b>${lugar.nombre} (${lugar.sub})</b> ${lugar.desc}`;
-          cambiarZonaMusica(lugar.zona);
-        });
-        gridMapa.appendChild(btn);
-      });
-    }
-
-    /* ---------- 3. Misiones y Estado del Juego ---------- */
-    const estado = {
-      nombre: 'Viajero',
-      linaje: 'Hobbit de la Comarca',
-      salud: 100,
-      coraje: 100,
-      lugar: 'La Comarca (Hobbiton)',
-      lugarId: 'comarca',
-      inventario: ['Capa de viaje'],
-      iniciado: false
-    };
-
-    const ESCENAS = {
-      comarca: {
-        etapa: 'Misión 1 · La Comarca',
-        titulo: 'La partida de Hobbiton',
-        lugar: 'La Comarca (Hobbiton)',
-        lugarId: 'comarca',
-        zonaMusica: 'general',
-        texto: (e) => [
-          `Antes de que caiga la noche sobre Hobbiton, Gandalf te entrega un sobre sellado y te confía una advertencia: los Nueve han salido de Minas Morgul en busca del Anillo.`,
-          `«${e.nombre}, ${e.linaje.toLowerCase()}, tu camino te llevará al este, hacia el Póney Pisador en Bree. No uses el camino principal si escuchas el relincho de un caballo negro.»`
-        ],
-        opciones: [
-          { texto: 'Cortar por los bosques cerrados de los Gamos (más seguro, más largo)', coraje: +5, item: 'Pan de viaje', siguiente: 'bree' },
-          { texto: 'Seguir el Camino del Este a paso veloz (riesgo de encuentro)', salud: -10, item: 'Daga de los Túmulos', siguiente: 'bree' }
-        ]
-      },
-      bree: {
-        etapa: 'Misión 2 · Bree',
-        titulo: 'El montaraz del rincón oscuro',
-        lugar: 'Bree (Posada del Póney Pisador)',
-        lugarId: 'bree',
-        zonaMusica: 'general',
-        texto: (e) => [
-          `La lluvia golpea las ventanas del Póney Pisador. En un rincón envuelto en humo de pipa, un hombre de mirada penetrante observa tu llegada. Los lugareños lo llaman Trancos, pero su verdadero nombre es Aragorn, hijo de Arathorn.`,
-          `«${e.nombre}, si quieres llegar con vida a la Cima de los Vientos y a Rivendel, deja que te guíe fuera de las rutas vigiladas por los Nazgûl.»`
-        ],
-        opciones: [
-          { texto: 'Confiar en Aragorn y partir hacia Amon Sûl', coraje: +10, item: 'Carta de Gandalf', siguiente: 'rivendel' },
-          { texto: 'Descansar una noche más y reponer fuerzas antes de salir', salud: +10, coraje: -5, siguiente: 'rivendel' }
-        ]
-      },
-      rivendel: {
-        etapa: 'Misión 3 · Rivendel',
-        titulo: 'El Concilio de Elrond',
-        lugar: 'Rivendel (Imladris)',
-        lugarId: 'rivendel',
-        zonaMusica: 'rivendel',
-        texto: (e) => [
-          `El murmullo de las cascadas de Imladris calma las heridas del camino. En la terraza de Elrond se reúnen hombres, elfos, enanos y hobbits para decidir el destino de la Tierra Media.`,
-          `Elrond se vuelve hacia ti, ${e.nombre}: «La Compañía del Anillo debe cruzar las Montañas Nubladas. ¿Qué senda aconsejas tomar hacia el sur?»`
-        ],
-        opciones: [
-          { texto: 'Intentar el paso de Caradhras, pese a la tormenta', salud: -10, coraje: +10, item: 'Dardo (hoja élfica)', siguiente: 'moria' },
-          { texto: 'Aceptar el consejo de Gimli y entrar por las Minas de Moria', item: 'Lembas élficas', siguiente: 'moria' }
-        ]
-      },
-      moria: {
-        etapa: 'Misión 4 · Minas de Moria',
-        titulo: 'Las Puertas de Durin y el Puente de Khazad-dûm',
-        lugar: 'Minas de Moria (Khazad-dûm)',
-        lugarId: 'moria',
-        zonaMusica: 'moria',
-        texto: (e) => [
-          `La oscuridad de Khazad-dûm es antigua y silenciosa. En la Cámara de Mazarbul encontráis el libro de crónicas de Balin: tambores resuenan en lo profundo.`,
-          `Gandalf alza su vara sobre el abismo del Puente de Khazad-dûm mientras el fuego y la sombra avanzan. «¡Corred, ${e.nombre}! ¡Hacia la salida del este!»`
-        ],
-        opciones: [
-          { texto: 'Escapar por la escalera del este hacia Lothlórien', coraje: +5, item: 'Frasco de Galadriel', siguiente: 'mordor' },
-          { texto: 'Resistir en la retaguardia para proteger a la Compañía', salud: -20, coraje: +15, item: 'Capa élfica', siguiente: 'mordor' }
-        ]
-      },
-      mordor: {
-        etapa: 'Misión Final · Mordor',
-        titulo: 'Las Grietas del Destino',
-        lugar: 'Mordor (Monte del Destino / Orodruin)',
-        lugarId: 'mordor',
-        zonaMusica: 'mordor1',
-        texto: (e) => [
-          `El aire en la llanura de Gorgoroth es ceniza y calor. A lo lejos se alza Barad-dûr, la Torre Oscura, y ante ti se abre el sendero que asciende al corazón de Orodruin.`,
-          `Llegas al borde de las Grietas del Destino. El peso del viaje recae sobre ti, ${e.nombre}. El fuego ruge bajo tus pies.`
-        ],
-        opciones: [
-          { texto: 'Cumplir la misión y arrojar la sombra al fuego de Orodruin', coraje: +20, siguiente: 'final_victoria' },
-          { texto: 'Invocar la luz del Frasco de Galadriel para disipar la niebla', salud: +10, coraje: +15, siguiente: 'final_victoria' }
-        ]
-      },
-      final_victoria: {
-        etapa: 'Epílogo · El Retorno del Rey',
-        titulo: 'La Cuarta Edad de Arda',
-        lugar: 'Minas Tirith / La Comarca',
-        lugarId: 'comarca',
-        zonaMusica: 'rivendel',
-        texto: (e) => [
-          `La Torre Oscura se derrumba y el viento del oeste disipa las nubes de Mordor. Los cantos de Gondor celebran el fin de la Guerra del Anillo.`,
-          `Tu nombre, <strong>${e.nombre} (${e.linaje})</strong>, queda inscrito para siempre en el Libro Rojo de la Frontera del Oeste junto a la Compañía del Anillo.`
-        ],
-        opciones: [
-          { texto: 'Volver a empezar una nueva travesía', reiniciar: true }
-        ]
-      }
-    };
-
-    const elEtapa = document.getElementById('mision-etapa');
-    const elTitulo = document.getElementById('mision-titulo');
-    const elRelato = document.getElementById('mision-relato');
-    const elOpciones = document.getElementById('mision-opciones');
-
-    function actualizarHUD() {
-      document.getElementById('hud-nombre').textContent = estado.nombre;
-      document.getElementById('hud-linaje').textContent = estado.linaje;
-      document.getElementById('val-salud').textContent = estado.salud + '%';
-      document.getElementById('val-coraje').textContent = estado.coraje + '%';
-      document.getElementById('barra-salud').style.width = estado.salud + '%';
-      document.getElementById('barra-coraje').style.width = estado.coraje + '%';
-      document.getElementById('hud-lugar').textContent = estado.lugar;
-      document.getElementById('hud-inventario').innerHTML = estado.inventario
-        .map((obj) => `<span class="ficha">${obj}</span>`).join('');
-      renderMapa(estado.lugarId);
-    }
-
-    function cargarEscena(id) {
-      const escena = ESCENAS[id];
-      estado.lugar = escena.lugar;
-      estado.lugarId = escena.lugarId;
-      elEtapa.textContent = escena.etapa;
-      elTitulo.textContent = escena.titulo;
-      elRelato.innerHTML = escena.texto(estado).map((p) => `<p>${p}</p>`).join('');
-      document.getElementById('hud-progreso').textContent = escena.etapa;
-
-      cambiarZonaMusica(escena.zonaMusica);
-      actualizarHUD();
-
-      elOpciones.innerHTML = '';
-      escena.opciones.forEach((op) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'opcion-menu';
-        btn.innerHTML = `<b>→</b><span>${op.texto}</span>`;
-        btn.addEventListener('click', () => {
-          if (op.reiniciar) {
-            reiniciarJuego();
-            return;
-          }
-          if (op.salud) estado.salud = Math.max(10, Math.min(100, estado.salud + op.salud));
-          if (op.coraje) estado.coraje = Math.max(10, Math.min(100, estado.coraje + op.coraje));
-          if (op.item && !estado.inventario.includes(op.item)) estado.inventario.push(op.item);
-          cargarEscena(op.siguiente);
-        });
-        elOpciones.appendChild(btn);
-      });
-    }
-
-    function reiniciarJuego() {
-      estado.salud = 100;
-      estado.coraje = 100;
-      estado.inventario = ['Capa de viaje'];
-      document.getElementById('bloque-registro').style.display = 'grid';
-      document.getElementById('resumen-viajero').style.display = 'none';
-      estado.iniciado = false;
-      elEtapa.textContent = 'Prólogo · La Comarca';
-      elTitulo.textContent = 'Una sombra en el pasado';
-      elRelato.innerHTML = '<p>Ingresa tu nombre arriba y pulsa <strong>«Iniciar la aventura»</strong> para comenzar un nuevo viaje.</p>';
-      elOpciones.innerHTML = '';
-      document.getElementById('hud-progreso').textContent = 'Sin iniciar';
-      actualizarHUD();
-    }
-
-    /* Eventos de registro */
-    document.querySelectorAll('.btn-linaje').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.btn-linaje').forEach((b) => b.classList.remove('activo'));
-        btn.classList.add('activo');
-        estado.linaje = btn.dataset.linaje;
-      });
-    });
-
-    document.getElementById('btn-iniciar').addEventListener('click', () => {
-      const inputNombre = document.getElementById('nombre-jugador').value.trim();
-      estado.nombre = inputNombre || 'Frodo Bolsón';
-      estado.iniciado = true;
-      document.getElementById('bloque-registro').style.display = 'none';
-      document.getElementById('resumen-viajero').style.display = 'flex';
-      cargarEscena('comarca');
-      document.getElementById('aventura').scrollIntoView({ behavior: 'smooth' });
-    });
-
-    document.getElementById('btn-reiniciar').addEventListener('click', reiniciarJuego);
-
-    // Inicializar mapa al cargar
-    renderMapa('comarca');
-  </script>
-</body>
-</html>
+          <span class="medidor"><i id
