@@ -1,0 +1,40 @@
+// REGIONES (Tierra Media)
+const Gn = [
+  {id:"vega", n:"La Comarca", x:420, y:500, lx:420, ly:590, col:"#8fa85a", g:[.41,.47,.23], sc:"Re", d:"Tierra verde y apacible de los Hobbits, repleta de colinas, granjas y agujeros-hobbit."},
+  {id:"fronda", n:"Lothlórien", x:370, y:225, lx:470, ly:165, col:"#4f7a52", g:[.27,.34,.18], sc:"Mi", d:"El Bosque Dorado de los Elfos Galadhrim, donde crecen los majestuosos árboles mallorn."},
+  {id:"paramo", n:"Eriador", x:735, y:320, lx:770, ly:425, col:"#a9a86a", g:[.5,.48,.27], sc:"La", d:"Vastas tierras entre las Montañas Azules y las Montañas Nubladas, hogar de antiguos reinos y montaraces."},
+  {id:"yunque", n:"Montañas Nubladas", x:1005, y:330, lx:915, ly:200, col:"#8b8f97", g:[.4,.41,.4], sc:"Do", d:"Gran cordillera que divide Eriador de Rhovanion. Bajo sus picos yacen las minas de Moria."},
+  {id:"llanos", n:"Rohan", x:690, y:640, lx:690, ly:705, col:"#cfae58", g:[.66,.56,.28], sc:"Sol", d:"La Marca de los Jinetes, una tierra de infinitas praderas doradas y caballos legendarios."},
+  {id:"nacar", n:"Gondor", x:900, y:800, lx:800, ly:845, col:"#6fa3a0", g:[.5,.56,.34], sc:"Fa", d:"El gran reino de los Hombres del Sur, bastión de la civilización frente a la oscuridad del este."},
+  {id:"cienaga", n:"Ciénagas de los Muertos", x:1190, y:765, lx:1240, ly:705, col:"#5d7f78", g:[.3,.38,.24], sc:"Si", d:"Pantanos traicioneros al norte de Mordor, iluminados por fuegos fatuos donde yacen caídos de la Última Alianza."},
+  {id:"salar", n:"Mordor", x:1280, y:435, lx:1300, ly:485, col:"#4a423d", g:[.3,.25,.22], sc:"La", d:"La Tierra Negra, rodeada de montañas volcánicas y dominada por la sombra de Barad-dûr y el Monte del Destino."},
+  {id:"ventisca", n:"Forodwaith", x:1230, y:145, lx:1290, ly:200, col:"#b9c9cf", g:[.74,.79,.8], sc:"Mi", d:"El Yermo del Norte, una región helada e inhóspita azotada por vientos perpetuos."},
+  {id:"sotavento", n:"Bahía de Belfalas", x:270, y:850, lx:215, ly:945, col:"#79a27a", g:[.36,.5,.25], sc:"Re", d:"Aguas del sur de la Tierra Media, ruta hacia los puertos y tierras lejanas."}
+];
+
+// LUGARES PRINCIPALES
+const Pn = [
+  {id:"molino", n:"Hobbiton", t:"aldea", x:470, y:462, r:"vega", y0:1105, p:1, layer:"ciudades", c:"m", d:"Corazón de la Comarca y hogar de Bolsón Cerrado, donde comenzó la gran travesía del Anillo.", rel:["tilda","berto"]},
+  {id:"siete-ojos", n:"Puente del Brandivino", t:"puente", x:402, y:484, r:"vega", y0:1010, p:2, layer:"legendarios", c:"m", d:"El gran puente de arcos de piedra que cruza el río Brandivino marcando el límite oriental de la Comarca.", rel:["berto"]},
+  {id:"ribalta", n:"Bree", t:"ciudad", x:318, y:462, r:"vega", y0:1180, p:1, layer:"ciudades", c:"m", d:"Antigua aldea en el cruce de caminos donde Hombres y Hobbits conviven.", rel:["anselmo","marina"]},
+  {id:"tetera", n:"El Poney Pisador", t:"posada", x:540, y:515, r:"vega", y0:1702, p:3, layer:"ciudades", c:"m", d:"La famosa posada de Bree regentada por Cebadilla Mantecona.", rel:["anselmo","marina"]},
+  {id:"tronco", n:"Caras Galadhon", t:"tronco", x:415, y:212, r:"fronda", y0:380, p:1, layer:"ciudades", c:"m", d:"Ciudad élfica construida en las copas de los árboles mallorn de Lothlórien.", rel:["musga"]},
+  {id:"refugio", n:"Rivendel (Imladris)", t:"refugio", x:645, y:325, r:"paramo", y0:1389, p:1, layer:"legendarios", c:"m", d:"La Última Morada al oeste de las Montañas Nubladas, refugio de Elrond.", rel:["iria"]},
+  {id:"martinete", n:"Khazad-dûm (Moria)", t:"forja", x:985, y:310, r:"yunque", y0:1240, p:1, layer:"ciudades", c:"m", d:"El vasto reino subterráneo de los Enanos de Durin, hoy lleno de peligros antiguos.", rel:["bruno"]},
+  {id:"velamen", n:"Edoras", t:"velas", x:720, y:620, r:"llanos", y0:980, p:1, layer:"ciudades", c:"e", d:"Capital de Rohan, coronada por el palacio dorado de Meduseld.", rel:["zoraida"]},
+  {id:"albor", n:"Minas Tirith", t:"puerto", x:912, y:738, r:"nacar", y0:820, p:1, layer:"ciudades", c:"m", d:"La Ciudad Blanca de los Reyes, fortaleza principal de Gondor.", rel:["marina"]},
+  {id:"hondamar", n:"Barad-dûr", t:"hondamar", x:1270, y:425, r:"salar", y0:640, y1:2061, p:1, ruin:1, layer:"ciudades", c:"m", d:"La Torre Oscura de Sauron, erigida en la tierra de Mordor.", rel:["oriel"]}
+];
+
+// PERSONAJES
+const Ar = [
+  {id:"tilda", n:"Gandalf el Gris", ro:"Mago Istari", at:"molino", o:[8,-6], d:"Guía sabio y portador de Narya, el Anillo de Fuego.", rel:["molino","berto"]},
+  {id:"berto", n:"Frodo Bolsón", ro:"Portador del Anillo", at:"molino", o:[-9,5], d:"Hobbit de Bolsón Cerrado encargado de llevar el Anillo Único al Monte del Destino.", rel:["molino","tilda"]},
+  {id:"anselmo", n:"Cebadilla Mantecona", ro:"Posadero de Bree", at:"tetera", o:[4,5], d:"Dueño del Poney Pisador, siempre ocupado y olvidadizo pero de buen corazón.", rel:["tetera"]},
+  {id:"musga", n:"Galadriel", ro:"Dama de Lórien", at:"tronco", o:[14,-2], d:"Señora de los Elfos de Lothlórien y guardiana de Nenya.", rel:["tronco"]},
+  {id:"bruno", n:"Gimli", ro:"Hijo de Glóin", at:"martinete", o:[5,6], d:"Guerrero enano valiente y miembro de la Comunidad del Anillo.", rel:["martinete"]},
+  {id:"zoraida", n:"Éowyn", ro:"Dama de Rohan", at:"velamen", o:[7,-5], d:"Escudera de Rohan que sueña con la gloria en batalla.", rel:["velamen"]},
+  {id:"marina", n:"Aragorn", ro:"Heredero de Isildur", at:"albor", o:[-6,-5], d:"Montaraz del Norte conocido como Trancos y legítimo rey de Gondor.", rel:["albor","tetera"]},
+  {id:"oriel", n:"Sauron", ro:"El Señor Oscuro", at:"hondamar", o:[7,5], d:"El gran enemigo de los pueblos libres y forjador del Anillo Único.", rel:["hondamar"]},
+  {id:"iria", n:"Elrond", ro:"Señor de Rivendel", at:"refugio", o:[-5,4], hist:1, d:"Medio-elfo sabio, maestro del saber y guardián de Imladris.", rel:["refugio"]}
+];
