@@ -1,0 +1,96 @@
+<!-- MÓDULO DE ESCRITURAS DE TOLKIEN -->
+<section id="tolkien-escrituras" style="position:fixed;inset:56px 0 0 0;z-index:40;overflow:auto;padding:30px;background:radial-gradient(90% 60% at 80% 0,#28453f,#14211f 70%);color:#efe4c6;" hidden>
+  <div style="max-width:900px;margin:auto;">
+    <button onclick="document.getElementById('tolkien-escrituras').hidden=true" class="ib" style="float:right;">Cerrar</button>
+    <h1 style="font-size:48px;color:#ecdcb4;margin-bottom:8px;">Escrituras de la Tierra Media</h1>
+    <p style="color:#b9b797;margin-bottom:20px;">Convierte texto a <b>Cirth (Runas de Erebor)</b> o consulta su transliteración al modo de <b>Tengwar / Quenya / Sindarin</b>.</p>
+
+    <label for="tk-input" style="display:block;margin-bottom:6px;font-weight:bold;">Escribe tu texto:</label>
+    <input id="tk-input" type="text" class="tx" value="Habla amigo y entra" oninput="convertirTolkien()" style="margin-bottom:20px;font-size:20px;">
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
+      <!-- Panel Cirth (Runas) -->
+      <div class="sheet" style="padding:20px;">
+        <h3 style="color:#a2382c;font-size:24px;margin-bottom:10px;">Cirth (Runas de los Enanos)</h3>
+        <div id="tk-cirth" style="font-size:32px;letter-spacing:2px;color:#1b2a27;word-wrap:break-word;min-height:60px;"></div>
+        <small style="color:#4c5a50;display:block;margin-top:8px;">Adaptación fonética en runas Angerthas/Futhark.</small>
+      </div>
+
+      <!-- Panel Quenya / Sindarin -->
+      <div class="sheet" style="padding:20px;">
+        <h3 style="color:#35605a;font-size:24px;margin-bottom:10px;">Frases / Modo Sindarin & Quenya</h3>
+        <div id="tk-elf" style="font-size:26px;font-family:'Uncial Antiqua',Georgia,serif;color:#1b2a27;word-wrap:break-word;min-height:60px;"></div>
+        <small style="color:#4c5a50;display:block;margin-top:8px;">Diccionario canónico + transliteración fonética élfica.</small>
+      </div>
+    </div>
+
+    <div class="slab" style="margin-top:24px;padding:18px;">
+      <h3 style="color:#e3b451;font-size:22px;margin-bottom:8px;">Frases célebres para probar:</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="ib" onclick="setFrase('Habla amigo y entra')">Habla amigo y entra</button>
+        <button class="ib" onclick="setFrase('Un anillo para gobernarlos a todos')">Un anillo para gobernarlos a todos</button>
+        <button class="ib" onclick="setFrase('Una estrella brilla en la hora de nuestro encuentro')">Una estrella brilla...</button>
+        <button class="ib" onclick="setFrase('Hola')">Hola (Saludo élfico)</button>
+        <button class="ib" onclick="setFrase('Adios')">Adiós (Despedida élfica)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const CIRTH_MAP = {
+  'a':'ᚨ','b':'ᛒ','c':'ᚲ','d':'ᛞ','e':'ᛖ','f':'ᚠ','g':'ᚷ','h':'ᚻ','i':'ᛁ',
+  'j':'ᛃ','k':'ᚲ','l':'ᛚ','m':'ᛗ','n':'ᚾ','ñ':'ᚾ','o':'ᛟ','p':'ᛈ','q':'ᚲ',
+  'r':'ᚱ','s':'ᛊ','t':'ᛏ','u':'ᚢ','v':'ᚹ','w':'ᚹ','x':'ᚲᛊ','y':'ᛃ','z':'ᛉ',
+  ' ':'  '
+};
+
+const DICCIONARIO_TOLKIEN = {
+  'habla amigo y entra': 'Mellon (Pedo Mellon a Minno) — Sindarin',
+  'un anillo para gobernarlos a todos': 'Ash nazg durbatulûk — Lengua Negra',
+  'una estrella brilla en la hora de nuestro encuentro': 'Elen síla lúmenn’ omentielvo — Quenya',
+  'hola': 'Mae govannen (Sindarin) / Aiya (Quenya)',
+  'adios': 'Namárië (Quenya) / Novaer (Sindarin)'
+};
+
+function normalizar(str) {
+  return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+
+function convertirTolkien() {
+  const raw = document.getElementById('tk-input').value;
+  const norm = normalizar(raw);
+
+  // 1. Conversión a Cirth (Runas)
+  let runas = '';
+  for (let ch of norm) {
+    runas += CIRTH_MAP[ch] || ch;
+  }
+  document.getElementById('tk-cirth').textContent = runas;
+
+  // 2. Conversión a Diccionario Élfico o transliteración Tengwar-like
+  if (DICCIONARIO_TOLKIEN[norm]) {
+    document.getElementById('tk-elf').textContent = DICCIONARIO_TOLKIEN[norm];
+  } else {
+    document.getElementById('tk-elf').textContent = raw
+      .replace(/c([ei])/gi, 's$1')
+      .replace(/qu/gi, 'k')
+      .replace(/h/gi, '’)
+      + ' (Modo fonético)';
+  }
+}
+
+function setFrase(txt) {
+  document.getElementById('tk-input').value = txt;
+  convertirTolkien();
+}
+
+// Conectar el enlace "Escrituras" del menú superior a nuestro nuevo panel
+document.querySelectorAll('a[href="#escrituras"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('tolkien-escrituras').hidden = false;
+    convertirTolkien();
+  });
+});
+</script>
